@@ -21,7 +21,7 @@ const workerPending = new Map<
 >();
 
 function pythonBin(): string {
-  return process.env.EDGE_TTS_PYTHON || "python";
+  return process.env.EDGE_TTS_PYTHON || edgePython || "python";
 }
 
 function ensureWorker(): ChildProcess {
@@ -104,57 +104,121 @@ export type TtsVoice = {
   gender: "female" | "male";
   /** 云端是否支持语速调节 */
   supportsRate: boolean;
+  /** BCP-47 语言标记：决定 SSML 的 xml:lang 与浏览器语音匹配 */
+  locale: string;
 };
 
-// 百度翻译免费发音：无需密钥，国内可直连；音色为固定中文女声
+/** 音色语言，用于按书的语言筛选；目前只区分中文 / 英文 */
+export function voiceLang(voiceId: string | undefined): "zh" | "en" {
+  const locale = TTS_VOICES.find((v) => v.id === voiceId)?.locale ?? "";
+  return locale.toLowerCase().startsWith("en") ? "en" : "zh";
+}
+
+// 百度翻译免费发音：无需密钥，国内可直连；只有固定中文女声
 const BAIDU_VOICE: TtsVoice = {
   id: "baidu-female",
   name: "中文女声",
   gender: "female",
   supportsRate: true,
+  locale: "zh-CN",
 };
 
 const AZURE_VOICES: TtsVoice[] = [
-  { id: "zh-CN-XiaoxiaoNeural", name: "晓晓", gender: "female", supportsRate: true },
-  { id: "zh-CN-XiaoyiNeural", name: "晓伊", gender: "female", supportsRate: true },
-  { id: "zh-CN-YunxiNeural", name: "云希", gender: "male", supportsRate: true },
-  { id: "zh-CN-YunjianNeural", name: "云健", gender: "male", supportsRate: true },
-  { id: "zh-CN-YunyangNeural", name: "云扬", gender: "male", supportsRate: true },
+  { id: "zh-CN-XiaoxiaoNeural", name: "晓晓", gender: "female", supportsRate: true, locale: "zh-CN" },
+  { id: "zh-CN-XiaoyiNeural", name: "晓伊", gender: "female", supportsRate: true, locale: "zh-CN" },
+  { id: "zh-CN-YunxiNeural", name: "云希", gender: "male", supportsRate: true, locale: "zh-CN" },
+  { id: "zh-CN-YunjianNeural", name: "云健", gender: "male", supportsRate: true, locale: "zh-CN" },
+  { id: "zh-CN-YunyangNeural", name: "云扬", gender: "male", supportsRate: true, locale: "zh-CN" },
+  { id: "en-US-AriaNeural", name: "Aria · 自然", gender: "female", supportsRate: true, locale: "en-US" },
+  { id: "en-US-JennyNeural", name: "Jenny · 亲切", gender: "female", supportsRate: true, locale: "en-US" },
+  { id: "en-US-GuyNeural", name: "Guy · 沉稳", gender: "male", supportsRate: true, locale: "en-US" },
+  { id: "en-GB-SoniaNeural", name: "Sonia · 英式", gender: "female", supportsRate: true, locale: "en-GB" },
 ];
 
 const EDGE_VOICES: TtsVoice[] = [
-  { id: "zh-CN-XiaoxiaoNeural", name: "晓晓 · 温和", gender: "female", supportsRate: true },
-  { id: "zh-CN-XiaoyiNeural", name: "晓伊 · 活泼", gender: "female", supportsRate: true },
-  { id: "zh-CN-YunxiNeural", name: "云希 · 轻快", gender: "male", supportsRate: true },
-  { id: "zh-CN-YunjianNeural", name: "云健 · 沉稳", gender: "male", supportsRate: true },
-  { id: "zh-CN-YunyangNeural", name: "云扬 · 播音", gender: "male", supportsRate: true },
-  { id: "zh-CN-YunxiaNeural", name: "云夏 · 少年", gender: "male", supportsRate: true },
+  { id: "zh-CN-XiaoxiaoNeural", name: "晓晓 · 温和", gender: "female", supportsRate: true, locale: "zh-CN" },
+  { id: "zh-CN-XiaoyiNeural", name: "晓伊 · 活泼", gender: "female", supportsRate: true, locale: "zh-CN" },
+  { id: "zh-CN-YunxiNeural", name: "云希 · 轻快", gender: "male", supportsRate: true, locale: "zh-CN" },
+  { id: "zh-CN-YunjianNeural", name: "云健 · 沉稳", gender: "male", supportsRate: true, locale: "zh-CN" },
+  { id: "zh-CN-YunyangNeural", name: "云扬 · 播音", gender: "male", supportsRate: true, locale: "zh-CN" },
+  { id: "zh-CN-YunxiaNeural", name: "云夏 · 少年", gender: "male", supportsRate: true, locale: "zh-CN" },
+  { id: "en-US-AriaNeural", name: "Aria · 自然", gender: "female", supportsRate: true, locale: "en-US" },
+  { id: "en-US-JennyNeural", name: "Jenny · 亲切", gender: "female", supportsRate: true, locale: "en-US" },
+  { id: "en-US-GuyNeural", name: "Guy · 沉稳", gender: "male", supportsRate: true, locale: "en-US" },
+  { id: "en-GB-SoniaNeural", name: "Sonia · 英式", gender: "female", supportsRate: true, locale: "en-GB" },
 ];
 
 export function azureConfigured(): boolean {
   return Boolean(process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION);
 }
 
-/** 云端语音提供商：Azure 优先，其次本机 edge-tts，最后百度免费发音 */
+/** 云端语音提供商（同步兜底）：Azure 优先，其次按配置假定 edge-tts，最后百度 */
 export function ttsProvider(): "azure" | "edge" | "baidu" {
   if (azureConfigured()) return "azure";
   if (edgeTtsEnabled()) return "edge";
   return "baidu";
 }
 
-/** 本机装有 edge-tts 时启用（安装：pip install edge-tts） */
+/** 本机装有 edge-tts 时启用（安装：pip install edge-tts；EDGE_TTS_DISABLED=1 关闭） */
 function edgeTtsEnabled(): boolean {
   return process.env.EDGE_TTS_DISABLED !== "1";
 }
 
+// edge-tts 是否真的可用：结果缓存 5 分钟，避免每次请求都起子进程
+let edgeProbe: { at: number; ok: boolean } | null = null;
+
+/** 实际探测 Python 能否 import edge_tts；顺带记住可用的解释器 */
+export async function probeEdgeTts(): Promise<boolean> {
+  if (!edgeTtsEnabled()) return false;
+  if (edgeProbe && Date.now() - edgeProbe.at < 5 * 60_000) return edgeProbe.ok;
+  const candidates = edgePython
+    ? [edgePython]
+    : [process.env.EDGE_TTS_PYTHON, "python", "python3", "py"].filter(
+        (v): v is string => Boolean(v),
+      );
+  let ok = false;
+  for (const bin of candidates) {
+    try {
+      await execFileAsync(bin, ["-c", "import edge_tts"], {
+        timeout: 4000,
+        windowsHide: true,
+      });
+      edgePython = bin;
+      ok = true;
+      break;
+    } catch {
+      // 换下一个候选解释器
+    }
+  }
+  edgeProbe = { at: Date.now(), ok };
+  return ok;
+}
+
+/** 探测后的真实提供商：没装 Python 时不会假装是 edge（否则 UI 会列出用不了的音色） */
+export async function resolveTtsProvider(): Promise<"azure" | "edge" | "baidu"> {
+  if (azureConfigured()) return "azure";
+  return (await probeEdgeTts()) ? "edge" : "baidu";
+}
+
 export const TTS_VOICES: TtsVoice[] = [...EDGE_VOICES, BAIDU_VOICE, ...AZURE_VOICES];
 
-/** 当前提供商实际可用的音色 */
+/** 指定提供商下、指定语言可用的音色 */
+export function voicesFor(
+  provider: "azure" | "edge" | "baidu",
+  lang?: "zh" | "en",
+): TtsVoice[] {
+  const pool =
+    provider === "azure"
+      ? AZURE_VOICES
+      : provider === "edge"
+        ? EDGE_VOICES
+        : [BAIDU_VOICE];
+  return lang ? pool.filter((v) => v.locale.toLowerCase().startsWith(lang)) : pool;
+}
+
+/** 当前提供商实际可用的音色（同步版，仅供内部兜底） */
 export function availableVoices(): TtsVoice[] {
-  const provider = ttsProvider();
-  if (provider === "azure") return [...AZURE_VOICES, BAIDU_VOICE];
-  if (provider === "edge") return EDGE_VOICES;
-  return [BAIDU_VOICE];
+  return voicesFor(ttsProvider());
 }
 
 export function isTtsVoice(value: unknown): value is string {
@@ -220,8 +284,9 @@ async function azureSpeech(
   const key = process.env.AZURE_SPEECH_KEY as string;
   const region = process.env.AZURE_SPEECH_REGION as string;
   const percent = Math.round((rate - 1) * 100);
+  const xmlLang = TTS_VOICES.find((v) => v.id === voice)?.locale ?? "zh-CN";
   const ssml =
-    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="zh-CN">` +
+    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${xmlLang}">` +
     `<voice name="${escapeXml(voice)}">` +
     `<prosody rate="${percent >= 0 ? "+" : ""}${percent}%">${escapeXml(text)}</prosody>` +
     `</voice></speak>`;
@@ -265,7 +330,7 @@ async function edgeCliSpeech(
   ];
   const candidates = edgePython
     ? [edgePython]
-    : [process.env.EDGE_TTS_PYTHON, "python", "py"].filter(
+    : [process.env.EDGE_TTS_PYTHON, "python", "python3", "py"].filter(
         (v): v is string => Boolean(v),
       );
 
@@ -328,13 +393,17 @@ export async function synthesizeSpeech(
   voice: string,
   rate: number,
 ): Promise<Buffer> {
-  const provider = ttsProvider();
+  const provider = await resolveTtsProvider();
+  const lang = voiceLang(voice);
   try {
     if (provider === "azure") return await azureSpeech(text, voice, rate);
     if (provider === "edge") return await edgeSpeech(text, voice, rate);
   } catch (err) {
-    // 云端失败时退化到百度免费发音，保证总能出声
-    console.error("[tts] edge 合成失败：", err);
+    console.error("[tts] 云端合成失败：", err);
+    // 百度只有中文女声：英文段落不降级到百度，交给前端改用浏览器语音，
+    // 否则会听到中文音色硬念英文。
+    if (lang !== "zh") throw err;
   }
+  if (lang !== "zh") throw new Error("当前语音源不支持英文");
   return baiduSpeech(text, rate);
 }

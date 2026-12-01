@@ -4,9 +4,9 @@ import { rateLimit } from "@/lib/rate-limit";
 import {
   availableVoices,
   isTtsVoice,
+  resolveTtsProvider,
   synthesizeSpeech,
-  TTS_VOICES,
-  ttsProvider,
+  voicesFor,
 } from "@/lib/tts";
 import { tApi } from "@/lib/api-messages";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -15,11 +15,16 @@ export const runtime = "nodejs";
 
 const MAX_CHARS = 800;
 
-// 前端据此决定用云端语音还是浏览器内置语音
-export async function GET() {
+// 前端据此决定用云端语音还是浏览器内置语音；lang 决定筛选中文还是英文音色
+export async function GET(request: Request) {
+  const lang =
+    new URL(request.url).searchParams.get("lang") === "en" ? "en" : "zh";
+  const provider = await resolveTtsProvider();
+  const voices = voicesFor(provider, lang);
   return NextResponse.json({
-    provider: ttsProvider(),
-    voices: availableVoices(),
+    // 该语言没有云端音色（例如只有百度时听英文书）→ 让前端直接用浏览器语音
+    provider: voices.length > 0 ? provider : "none",
+    voices,
   });
 }
 

@@ -10,11 +10,20 @@ type Props = {
   segments: Segment[];
   chapterTitle: string;
   openSignal?: number;
+  /** 书的语言：决定可选音色与浏览器语音的朗读语言 */
+  lang?: "zh" | "en";
 };
 
-type VoiceOption = { id: string; name: string };
+type VoiceOption = { id: string; name: string; locale: string };
 
-const FALLBACK_VOICES: VoiceOption[] = [{ id: "baidu-female", name: "中文女声" }];
+// 云端音色不可用时的占位项：实际朗读交给浏览器内置语音
+function systemVoice(lang: "zh" | "en"): VoiceOption {
+  return {
+    id: "system",
+    name: lang === "zh" ? "中文女声" : "English voice",
+    locale: lang === "zh" ? "zh-CN" : "en-US",
+  };
+}
 
 const PREF_KEY = "dr_tts_pref_v1";
 
@@ -40,13 +49,18 @@ type MusicTrack = "off" | "rain" | "piano" | "local";
 // 阅读器「听书」：云端语音（Azure）可用时用它，否则用浏览器内置语音。
 // 注意：浏览器语音必须在点击的同一事件里调用 speak()，
 // 否则安卓 Chrome 会静默拒绝播放（表现为「没有声音」）。
-export default function AudioReader({ segments, chapterTitle, openSignal = 0 }: Props) {
+export default function AudioReader({
+  segments,
+  chapterTitle,
+  openSignal = 0,
+  lang = "zh",
+}: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [idx, setIdx] = useState(0);
-  const [voice, setVoice] = useState(FALLBACK_VOICES[0].id);
-  const [voices, setVoices] = useState<VoiceOption[]>(FALLBACK_VOICES);
+  const [voice, setVoice] = useState(systemVoice(lang).id);
+  const [voices, setVoices] = useState<VoiceOption[]>([systemVoice(lang)]);
   const [rate, setRate] = useState(1);
   const [loading, setLoading] = useState(false);
   const [provider, setProvider] = useState<
@@ -111,27 +125,33 @@ export default function AudioReader({ segments, chapterTitle, openSignal = 0 }: 
     }
   }, [voice, rate, music, musicVolume]);
 
-  // 探测服务端是否配置了云端语音
+  // 探测服务端可用的云端语音；音色按书的语言筛选（中文 / 英文）
   useEffect(() => {
     let alive = true;
-    fetch("/api/tts")
+    const fallback = systemVoice(lang);
+    setProvider("unknown");
+    setVoices([fallback]);
+    setVoice(fallback.id);
+    fetch(`/api/tts?lang=${lang}`)
       .then((r) => r.json())
       .then((d) => {
-        if (alive) {
-          const p = d?.provider;
-          setProvider(
-            p === "azure" || p === "edge" || p === "baidu" ? p : "none",
-          );
-          if (Array.isArray(d?.voices) && d.voices.length > 0) {
-            const opts: VoiceOption[] = d.voices.map(
-              (v: { id: string; name: string }) => ({ id: v.id, name: v.name }),
-            );
-            setVoices(opts);
-            setVoice((cur) =>
-              opts.some((v) => v.id === cur) ? cur : opts[0].id,
-            );
-          }
-        }
+        if (!alive) return;
+        const opts: VoiceOption[] =
+          Array.isArray(d?.voices) && d.voices.length > 0
+            ? d.voices.map(
+                (v: { id: string; name: string; locale?: string }) => ({
+                  id: v.id,
+                  name: v.name,
+                  locale: v.locale ?? fallback.locale,
+                }),
+              )
+            : [fallback];
+        const p = d?.provider;
+        setProvider(
+          p === "azure" || p === "edge" || p === "baidu" ? p : "none",
+        );
+        setVoices(opts);
+        setVoice((cur) => (opts.some((v) => v.id === cur) ? cur : opts[0].id));
       })
       .catch(() => {
         if (alive) setProvider("none");
@@ -139,7 +159,7 @@ export default function AudioReader({ segments, chapterTitle, openSignal = 0 }: 
     return () => {
       alive = false;
     };
-  }, []);
+  }, [lang]);
 
   const cacheKey = (seg: Segment) => `${seg.id}|${voice}|${rate}`;
 
@@ -282,7 +302,18 @@ export default function AudioReader({ segments, chapterTitle, openSignal = 0 }: 
         return;
       }
       const utter = new SpeechSynthesisUtterance(seg.text);
-      utter.lang = "zh-CN";
+      const locale =
+        voices.find((v) => v.id === voice)?.locale ??
+        (lang === "zh" ? "zh-CN" : "en-US");
+      utter.lang = locale;
+      // 系统里有同语言音色时优先用它，避免默认中文音色硬念英文
+      const sysVoices = synth.getVoices?.() ?? [];
+      const needle = locale.slice(0, 2).toLowerCase();
+      const match =
+        sysVoices.find(
+          (v) => v.lang?.replace("_", "-").toLowerCase() === locale.toLowerCase(),
+        ) ?? sysVoices.find((v) => v.lang?.toLowerCase().startsWith(needle));
+      if (match) utter.voice = match;
       utter.rate = rate;
       utter.volume = 1;
       utter.onend = () => {
@@ -302,7 +333,7 @@ export default function AudioReader({ segments, chapterTitle, openSignal = 0 }: 
       setLoading(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [segments, rate, stopAll],
+    [segments, rate, stopAll, voice, voices, lang],
   );
 
   const playAt = useCallback(
@@ -501,7 +532,11 @@ export default function AudioReader({ segments, chapterTitle, openSignal = 0 }: 
               >
                 {voices.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.id === "baidu-female" ? t.audio.fallbackVoice : v.name}
+                    {v.id === "baidu-female"
+                      ? t.audio.fallbackVoice
+                      : v.id === "system"
+                        ? t.audio.localVoice
+                        : v.name}
                   </option>
                 ))}
               </select>
