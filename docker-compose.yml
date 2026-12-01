@@ -6,6 +6,8 @@ services:
         # 构建期需要，改值后必须重新 build
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?请在 .env 中填写}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?请在 .env 中填写}
+        # 1 = 镜像内安装 Python + edge-tts（免费语音，约 +70MB）；0 = 不安装
+        WITH_EDGE_TTS: ${WITH_EDGE_TTS:-0}
     env_file:
       - .env
     ports:

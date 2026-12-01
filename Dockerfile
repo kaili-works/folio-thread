@@ -36,6 +36,16 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# 可选：镜像内安装 Python + edge-tts，启用免费的 edge-tts 语音档（镜像约 +70MB）。
+# 默认 0 不安装，语音链路自动跳过本机 edge-tts，仍会尝试 Azure → 百度 → 浏览器语音。
+# 另：src/lib/tts.ts 以 `python` / `py` 探测解释器，而 Alpine 只提供 python3，故补一个软链。
+ARG WITH_EDGE_TTS=0
+RUN if [ "$WITH_EDGE_TTS" = "1" ]; then \
+      apk add --no-cache python3 py3-pip \
+      && python3 -m pip install --no-cache-dir --break-system-packages edge-tts \
+      && ln -sf /usr/bin/python3 /usr/local/bin/python; \
+    fi
+
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]
