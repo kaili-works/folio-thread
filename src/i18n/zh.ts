@@ -9,13 +9,14 @@ export const zh = {
     today: "今日阅读包",
     stats: "统计",
     market: "书单市集",
+    marketShort: "书单市集",
     libraryShort: "书库",
     notes: "笔记",
     guide: "指南",
     account: "账户",
     logout: "退出",
-    newTheme: "新建",
-    todayShort: "今日",
+    newTheme: "新建主题",
+    todayShort: "今日阅读",
     switchLanguage: "切换语言",
   },
   themes: {
@@ -26,7 +27,7 @@ export const zh = {
     descLabel: "用自然语言描述你感兴趣的主题",
     descPlaceholder: "例如：零基础入门，想理解城市如何运转、人们如何在其中生活",
     createHelp:
-      "用自然语言写下你感兴趣的阅读主题。创建后点「让 AI 推荐书单」，模型会挑 5–6 本并按由浅入深排好顺序；之后可微调或重新生成，确认清单后再到书库补 EPUB。如果书库还没有 EPUB、但微信读书上有对应书源，今日包会直接使用微信读书链接。",
+      "用一句话写清主题，点「让 AI 推荐书单」会得到 5–6 本由浅入深的书单。确认后到书库补 EPUB；微信读书有书源的书会直接给链接。",
     create: "创建主题",
     cancel: "取消",
     loadingThemes: "正在读取主题…",
@@ -138,6 +139,10 @@ export const zh = {
       "这里还空着。AI 会按你对主题的自然语言描述推荐 5–6 本，按由浅入深排好；生成后可以逐本删改。",
     listNoBooks:
       "这份清单里的书还不能读：书库没有对应的 EPUB，也没匹配到微信读书。上传后再点「刷新」，系统会自动按书名匹配。",
+    listLoadFailed: (error: string) => `清单读取失败：${error}`,
+    listLoadFailedHint:
+      "常见原因是数据库缺少迁移（例如 0009 的 list_items.lang）或网络异常；修复后点「重试」或刷新页面。",
+    retry: "重试",
     budgetInvalid: "每日阅读预算需在 5~180 分钟之间。",
     replaced: (title: string) => (title ? `已换成《${title}》。` : "已换一本。"),
     replaceFailed: (error: string | number) => `换书失败：${error}`,
@@ -266,7 +271,7 @@ export const zh = {
         : { value: n.toLocaleString("zh-CN"), unit: "字" },
   },
   library: {
-    kicker: "你的书架",
+    kicker: "书架",
     title: "我的书库",
     shelfMeta: (books: number, pending: number, words: string) =>
       `${books} 本藏书 · ${pending} 本待补充 · 累计 ${words}`,
@@ -291,12 +296,14 @@ export const zh = {
     submit: "上传",
     submitting: "解析中…",
     shelfKicker: "书库",
+    shelfHelp: "已上传的 EPUB 都在这里，点击书名即可打开阅读。",
     pendingKicker: "待补充",
     pendingBadge: "待补",
     pendingHelp:
       "这些阅读清单中的书还未上传书库。上传 EPUB 后到「主题与清单」点「刷新」可自动匹配。",
     pendingFrom: (themes: string[]) => `来自主题：${themes.join("、")}`,
     unknownAuthor: "未知作者",
+    unknownLanguage: "未知语言",
     expandAll: (n: number) => `展开全部 ${n} 本`,
     collapse: "收起",
     emptyTitle: "先上传一本 EPUB",

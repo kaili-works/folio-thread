@@ -46,6 +46,13 @@ const TABLES = [
   "reading_daily",
 ];
 
+// 表存在不代表结构完整：缺列时前端查询会整体失败（例如清单页读 list_items.lang），
+// 表现成「清单/数据为空」，所以这里单独校验关键列。
+const COLUMNS = [
+  ["list_items", "lang", "0009_list_item_lang.sql"],
+  ["reading_daily", "source", "0010_reading_daily.sql"],
+];
+
 const missing = REQUIRED.filter(([key]) => !process.env[key]?.trim());
 if (missing.length > 0) {
   console.error("\n[check-env] 缺少必需的环境变量：");
@@ -96,7 +103,7 @@ const unreachable = results.filter((row) => row.error && !missingTables.includes
 if (missingTables.length > 0) {
   console.error("\n[check-env] 数据库缺少表：");
   for (const row of missingTables) console.error(`  - ${row.table}`);
-  console.error("\n请在 Supabase SQL Editor 中执行 database/init.sql（或按 0001→0008 顺序执行迁移）。\n");
+  console.error("\n请在 Supabase SQL Editor 中执行 database/init.sql（或按 0001→0010 顺序执行迁移）。\n");
   process.exit(1);
 }
 if (unreachable.length > 0) {
@@ -105,4 +112,29 @@ if (unreachable.length > 0) {
   process.exit(1);
 }
 
-console.log(`[check-env] 环境变量与 ${TABLES.length} 张核心表检查通过。`);
+const colResults = await Promise.all(
+  COLUMNS.map(async ([table, column]) => {
+    const { error } = await supabase.from(table).select(column).limit(1);
+    return { table, column, error: error?.message ?? null };
+  }),
+);
+const missingColumns = colResults.filter(
+  (row) => row.error && /does not exist|schema cache/i.test(row.error),
+);
+if (missingColumns.length > 0) {
+  console.error("\n[check-env] 数据库缺少关键列：");
+  for (const row of missingColumns) {
+    const migration = COLUMNS.find(
+      ([table, column]) => table === row.table && column === row.column,
+    )?.[2];
+    console.error(
+      `  - ${row.table}.${row.column}（执行 database/${migration ?? "对应迁移"}）`,
+    );
+  }
+  console.error("\n缺列会让相关页面的查询整体失败，表现为数据为空。\n");
+  process.exit(1);
+}
+
+console.log(
+  `[check-env] 环境变量、${TABLES.length} 张核心表与关键列检查通过。`,
+);

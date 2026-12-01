@@ -221,6 +221,7 @@ export default function AppNav() {
           title={t.nav.market}
         >
           <Icon name="market" size={20} />
+          <span className="tab-label">{t.nav.marketShort}</span>
         </Link>
         <Link
           href="/themes"
@@ -231,6 +232,7 @@ export default function AppNav() {
           <span className="plus-circle">
             <Icon name="plus" size={16} />
           </span>
+          <span className="tab-label">{t.nav.newTheme}</span>
         </Link>
         <Link
           href="/today"
@@ -239,6 +241,7 @@ export default function AppNav() {
           title={t.nav.todayShort}
         >
           <Icon name="today" size={20} />
+          <span className="tab-label">{t.nav.todayShort}</span>
         </Link>
       </nav>
 

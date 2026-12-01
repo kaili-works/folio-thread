@@ -142,6 +142,8 @@ export default function ThemesPage() {
   const [replacingId, setReplacingId] = useState<string | null>(null);
   const [rewritingId, setRewritingId] = useState<string | null>(null);
   const [listLoading, setListLoading] = useState(false);
+  // 清单查询失败（最常见：数据库缺少迁移导致整条查询 400）
+  const [listError, setListError] = useState("");
   const listSectionRef = useRef<HTMLElement | null>(null);
   const [message, setMessage] = useState("");
   // 清单里展开推荐理由的条目
@@ -257,12 +259,21 @@ export default function ThemesPage() {
 
   async function loadList(themeId: string) {
     setListLoading(true);
-    const { data: lists } = await supabase
+    setListError("");
+    const { data: lists, error: listsError } = await supabase
       .from("reading_lists")
       .select("*")
       .eq("theme_id", themeId)
       .order("created_at", { ascending: false })
       .limit(1);
+    if (listsError) {
+      setItems([]);
+      setListId(null);
+      setBookProgress({});
+      setListError(listsError.message);
+      setListLoading(false);
+      return;
+    }
     const list = lists?.[0];
     if (!list) {
       setListId(null);
@@ -275,7 +286,7 @@ export default function ThemesPage() {
     setListId(list.id);
     setListStatus(list.status);
     // list_items 与 documents 互不依赖，并行请求；documents 受 RLS 限制只返回本人书库。
-    const [{ data: its }, { data: docs }] = await Promise.all([
+    const [{ data: its, error: itemsError }, { data: docs }] = await Promise.all([
       supabase
         .from("list_items")
         .select(
@@ -286,6 +297,16 @@ export default function ThemesPage() {
         .order("order_index"),
       supabase.from("documents").select("id, title, author"),
     ]);
+    // 查询失败时不要静默显示空清单（常见于数据库缺列），把错误暴露出来
+    if (itemsError) {
+      setItems([]);
+      setListId(list.id);
+      setListStatus(list.status);
+      setBookProgress({});
+      setListError(itemsError.message);
+      setListLoading(false);
+      return;
+    }
 
     const docMap = new Map((docs ?? []).map((d: any) => [d.id, d]));
     const mapped = (its ?? []).map((it: any) => {
@@ -1319,7 +1340,20 @@ export default function ThemesPage() {
                 </div>
               )}
 
-              {!listLoading && items.length === 0 && (
+              {!listLoading && listError && (
+                <div className="list-empty">
+                  <p className="muted">{t.themes.listLoadFailed(listError)}</p>
+                  <p className="muted">{t.themes.listLoadFailedHint}</p>
+                  <button
+                    className="btn-sm"
+                    onClick={() => activeTheme && loadList(activeTheme.id)}
+                  >
+                    {t.themes.retry}
+                  </button>
+                </div>
+              )}
+
+              {!listLoading && !listError && items.length === 0 && (
                 <div className="list-empty">
                   <p className="muted">{t.themes.emptyList}</p>
                   <button

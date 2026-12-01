@@ -58,6 +58,8 @@ export default function LibraryPage() {
   // 两个列表默认只展示前 10 本，其余折叠
   const [showAllPending, setShowAllPending] = useState(false);
   const [showAllDocs, setShowAllDocs] = useState(false);
+  // 手机端「待补充」整块折叠，默认收起
+  const [pendingOpen, setPendingOpen] = useState(false);
   const LIST_LIMIT = 10;
 
   const q = query.trim().toLowerCase();
@@ -311,117 +313,144 @@ export default function LibraryPage() {
 
         {!loaded && <div className="page-loading">{t.library.loading}</div>}
 
-        <section className="lib-section lib-shelf">
-          <div className="card-head">
-            <span className="kicker">
-              {t.library.shelfKicker} · {documents.length}
-            </span>
-          </div>
-          {!loaded ? null : documents.length === 0 ? (
-            <div className="lib-empty">
-              <h2>{t.library.emptyTitle}</h2>
-              <p>{t.library.empty}</p>
-              <Link href="/themes" className="btn-line btn-sm">
-                {t.library.emptyLink}
-              </Link>
-            </div>
-          ) : docsFiltered.length === 0 ? (
-            <p className="lib-noresult">{t.library.noResults}</p>
-          ) : (
-            <>
-              <div className="lib-grid">
-                {docsShown.map((d, i) => (
-                  <article className="lib-card" key={d.id}>
-                    <Link
-                      href={`/books/${d.id}`}
-                      className={`lib-cover c${(i % 5) + 1}`}
-                      title={d.title}
-                    >
-                      {d.cover_url && coverUrls[d.cover_url] ? (
-                        <img
-                          src={coverUrls[d.cover_url]}
-                          alt={d.title}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span>{d.title.trim().slice(0, 1) || "?"}</span>
-                      )}
-                    </Link>
-                    <button
-                      className="icon-btn lib-del"
-                      onClick={() => handleDelete(d.id)}
-                      title={t.library.delete}
-                      aria-label={`${t.library.delete}：${d.title}`}
-                    >
-                      <Icon name="trash" />
-                    </button>
-                    <Link href={`/books/${d.id}`} className="t">
-                      {d.title}
-                    </Link>
-                    <div className="a">{d.author || t.library.unknownAuthor}</div>
-                  </article>
-                ))}
-              </div>
-              {docsFiltered.length > LIST_LIMIT && (
-                <button
-                  type="button"
-                  className="lib-more"
-                  onClick={() => setShowAllDocs((v) => !v)}
-                >
-                  {showAllDocs
-                    ? t.library.collapse
-                    : t.library.expandAll(docsFiltered.length)}
-                </button>
-              )}
-            </>
-          )}
-        </section>
-
-        {pendingBooks.length > 0 && (
-          <section className="lib-section lib-pending">
+        {/* 有待补充时两列：桌面左侧待补充、右侧书库；≤900 单列，书库在前（与原手机端一致） */}
+        <div className={`lib-cols${pendingBooks.length > 0 ? " two" : ""}`}>
+          <section className="lib-section lib-shelf">
             <div className="card-head">
               <span className="kicker">
-                {t.library.pendingKicker} · {pendingBooks.length}
+                {t.library.shelfKicker} · {documents.length}
               </span>
             </div>
-            <p className="sub">{t.library.pendingHelp}</p>
-            {pendingFiltered.length === 0 ? (
+            <p className="sub">{t.library.shelfHelp}</p>
+            {!loaded ? null : documents.length === 0 ? (
+              <div className="lib-empty">
+                <h2>{t.library.emptyTitle}</h2>
+                <p>{t.library.empty}</p>
+                <Link href="/themes" className="btn-line btn-sm">
+                  {t.library.emptyLink}
+                </Link>
+              </div>
+            ) : docsFiltered.length === 0 ? (
               <p className="lib-noresult">{t.library.noResults}</p>
             ) : (
               <>
-                <div className={`lib-sheet${showAllPending ? " scroll" : ""}`}>
-                  {pendingShown.map((b) => (
-                    <div className="book-row" key={`${b.title}|${b.author}`}>
-                      <div className="cover pending">
-                        {t.library.pendingBadge}
-                      </div>
+                <div className={`lib-sheet${showAllDocs ? " scroll" : ""}`}>
+                  {docsShown.map((d) => (
+                    <div className="book-row" key={d.id}>
+                      <Link href={`/books/${d.id}`} className="cover">
+                        {d.cover_url && coverUrls[d.cover_url] ? (
+                          <img
+                            src={coverUrls[d.cover_url]}
+                            alt={d.title}
+                            loading="lazy"
+                          />
+                        ) : (
+                          d.title.trim().slice(0, 1) || "?"
+                        )}
+                      </Link>
                       <div className="m">
-                        <div className="t">{b.title}</div>
+                        <Link href={`/books/${d.id}`} className="t">
+                          {d.title}
+                        </Link>
                         <div className="s">
-                          {b.author}
-                          {b.themes.length > 0
-                            ? ` · ${t.library.pendingFrom(b.themes)}`
-                            : ""}
+                          {d.author || t.library.unknownAuthor} ·{" "}
+                          {d.language || t.library.unknownLanguage} ·{" "}
+                          {t.library.wordCount(d.total_words_original ?? 0)}
                         </div>
                       </div>
+                      <button
+                        className="btn-danger btn-xs"
+                        onClick={() => handleDelete(d.id)}
+                      >
+                        {t.library.delete}
+                      </button>
                     </div>
                   ))}
                 </div>
-                {pendingFiltered.length > LIST_LIMIT && (
+                {docsFiltered.length > LIST_LIMIT && (
                   <button
                     type="button"
                     className="lib-more"
-                    onClick={() => setShowAllPending((v) => !v)}
+                    onClick={() => setShowAllDocs((v) => !v)}
                   >
-                    {showAllPending
+                    {showAllDocs
                       ? t.library.collapse
-                      : t.library.expandAll(pendingFiltered.length)}
+                      : t.library.expandAll(docsFiltered.length)}
                   </button>
                 )}
               </>
             )}
           </section>
-        )}
+
+          {pendingBooks.length > 0 && (
+            <section
+              className={`lib-section lib-pending${pendingOpen ? " open" : ""}`}
+            >
+              {/* 手机端：整块折叠成一行，点开才显示清单；桌面端隐藏这个按钮 */}
+              <button
+                type="button"
+                className="lib-pending-toggle"
+                aria-expanded={pendingOpen}
+                onClick={() => setPendingOpen((v) => !v)}
+              >
+                <span className="kicker">
+                  {t.library.pendingKicker} · {pendingBooks.length}
+                </span>
+                <span className="lib-pending-caret" aria-hidden="true">
+                  {pendingOpen ? "▾" : "▸"}
+                </span>
+              </button>
+              <div className="lib-pending-body">
+                <div className="card-head">
+                  <span className="kicker">
+                    {t.library.pendingKicker} · {pendingBooks.length}
+                  </span>
+                </div>
+                <p className="sub">{t.library.pendingHelp}</p>
+                {pendingFiltered.length === 0 ? (
+                  <p className="lib-noresult">{t.library.noResults}</p>
+                ) : (
+                  <>
+                    <div
+                      className={`lib-sheet${showAllPending ? " scroll" : ""}`}
+                    >
+                      {pendingShown.map((b) => (
+                        <div
+                          className="book-row"
+                          key={`${b.title}|${b.author}`}
+                        >
+                          <div className="cover pending">
+                            {t.library.pendingBadge}
+                          </div>
+                          <div className="m">
+                            <div className="t">{b.title}</div>
+                            <div className="s">
+                              {b.author}
+                              {b.themes.length > 0
+                                ? ` · ${t.library.pendingFrom(b.themes)}`
+                                : ""}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    {pendingFiltered.length > LIST_LIMIT && (
+                      <button
+                        type="button"
+                        className="lib-more"
+                        onClick={() => setShowAllPending((v) => !v)}
+                      >
+                        {showAllPending
+                          ? t.library.collapse
+                          : t.library.expandAll(pendingFiltered.length)}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
       </div>
     </>
   );

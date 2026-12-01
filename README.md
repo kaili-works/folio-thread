@@ -16,7 +16,7 @@ In the age of AI, we often need to learn across fields quickly. Existing reading
 ## Core features
 
 - **AI reading plan**: Give it a subject and AI returns 5–6 books, ordered from easier to harder, each with a recommendation and its key concepts. Adjust the whole list in one sentence, or just swap a single book or reorder the list.
-- **Private library**: Collect the EPUBs for the list yourself and upload them to your library. If you have a WeRead account and choose to configure a WeRead API key, it also provides direct links to WeRead. This saves some searching, but specialised books in some fields may not be on WeRead and still need to be found yourself.
+- **Private library**: Collect the EPUBs for the list yourself and upload them to your library. The library also lists the books from your lists that are still missing, so you can see what to add next. If you have a WeRead account and choose to configure a WeRead API key, it also provides direct links to WeRead. This saves some searching, but specialised books in some fields may not be on WeRead and still need to be found yourself.
 - **Today's reading**: Using your daily budget and reading speed, it slices the uploaded books into today's chapters (hiding the rest) until the whole list is finished; several lists can progress in parallel.
 - **Check-in reader**: Mark a chapter done to track progress and update the daily portion. The reader also supports AI translation for foreign-language books, audio with optional background music, and notes. However, if you have high standards for typography, FolioThread may disappoint you.
 - **Domain review**: Classifies and visualises all of your reading lists by domain, so you can see every field you are exploring or have explored.
@@ -78,10 +78,12 @@ npm run dev
 
 Open <http://localhost:3000>, sign up, and create your first theme.
 
+To try it on a phone or tablet, open `http://<your-ip>:3000` over the same LAN or Tailscale and add `DEV_ALLOWED_ORIGINS=<your-ip>` to `.env.local` (see `.env.example`). Otherwise Next blocks cross-origin dev assets and the page stays blank.
+
 ### 4. Self-check
 
 ```bash
-npm run doctor                      # env vars + 13 core tables
+npm run doctor                      # env vars + 14 core tables
 curl "localhost:3000/api/health?db=1"   # run again while the app is up
 ```
 
@@ -101,6 +103,7 @@ Notes:
 - `NEXT_PUBLIC_*` values are inlined at build time, so **changing them requires a rebuild**.
 - The container health check calls `/api/health`; it reports unhealthy when required variables are missing.
 - `scripts/sync-audio.mjs` generates `public/audio/` during the build, so no manual audio setup is needed.
+- The image ships **without Python**, so the free edge-tts tier is skipped inside the container (speech tries Azure → Baidu → browser voice). To enable it, set `WITH_EDGE_TTS=1` in `.env` and run `docker compose build` again (adds about 70 MB, and the container needs outbound access to Microsoft's Edge voice endpoint).
 
 ## Local deployment
 
@@ -112,6 +115,8 @@ npm start
 
 The service listens on port `3000`. For remote access, use a Tailscale domain; on a phone, add the page to the home screen to run it in a standalone window. This path does not produce `.next/standalone`, so it builds faster than the Docker route (see `next.config.mjs`).
 
+For the free edge-tts tier, install Python 3 and run `pip install edge-tts`. Without it the app still works: speech falls back to Azure (if configured) → Baidu → the browser voice.
+
 ## Optional integrations (all can be omitted)
 
 | Variable | Behaviour when missing |
@@ -121,6 +126,8 @@ The service listens on port `3000`. For remote access, use a Tailscale domain; o
 | `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` | Azure is skipped; speech tries Azure → local edge-tts → Baidu, then falls back to the browser voice |
 | `EDGE_TTS_PYTHON` | Pin the Python interpreter used by edge-tts; otherwise it is auto-detected |
 | `EDGE_TTS_DISABLED=1` | Disables local edge-tts, still trying Azure / Baidu |
+
+Voices are filtered by the book's language (Chinese / English), including the browser's built-in voices.
 
 ### Using another LLM
 

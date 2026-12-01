@@ -10,12 +10,13 @@ export const en: Dict = {
     today: "Today's reading",
     stats: "Stats",
     market: "Book-list market",
+    marketShort: "Market",
     libraryShort: "Library",
     notes: "Notes",
     guide: "Guide",
     account: "Account",
     logout: "Sign out",
-    newTheme: "New",
+    newTheme: "New theme",
     todayShort: "Today",
     switchLanguage: "Switch language",
   },
@@ -28,7 +29,7 @@ export const en: Dict = {
     descPlaceholder:
       "e.g. A beginner's path into how cities work and how people live in them",
     createHelp:
-      "Describe your reading theme in plain language. After creating it, hit “Let AI recommend books” and the model will pick 5–6 titles ordered from easy to hard. You can adjust or regenerate later; once the list is confirmed, upload the EPUBs to your library. If an EPUB isn't available but WeRead has the book, today's reading will link to WeRead directly.",
+      "Describe your theme in one sentence. Hit “Let AI recommend books” for 5–6 titles ordered easy to hard. Confirm the list, then add the EPUBs; if WeRead has the book, today's reading links there.",
     create: "Create theme",
     cancel: "Cancel",
     loadingThemes: "Loading themes…",
@@ -144,6 +145,10 @@ export const en: Dict = {
       "Nothing here yet. AI will recommend 5–6 books based on your description, ordered from easy to hard; you can edit them one by one afterwards.",
     listNoBooks:
       "None of these books can be read yet: there's no matching EPUB in your library and no WeRead match. Upload them, then hit Refresh to match by title automatically.",
+    listLoadFailed: (error: string) => `Failed to load the list: ${error}`,
+    listLoadFailedHint:
+      "This usually means a database migration is missing (for example 0009, list_items.lang) or the network failed. Fix it, then hit Retry or reload the page.",
+    retry: "Retry",
     budgetInvalid: "Daily reading budget must be between 5 and 180 minutes.",
     replaced: (title: string) =>
       title ? `Swapped in “${title}”.` : "Swapped in a new book.",
@@ -285,7 +290,7 @@ export const en: Dict = {
         : { value: n.toLocaleString("en-US"), unit: "words" },
   },
   library: {
-    kicker: "Your shelf",
+    kicker: "Shelf",
     title: "Library",
     shelfMeta: (books: number, pending: number, words: string) =>
       `${books} book${books === 1 ? "" : "s"} · ${pending} pending · ${words} total`,
@@ -310,12 +315,14 @@ export const en: Dict = {
     submit: "Upload",
     submitting: "Parsing…",
     shelfKicker: "Shelf",
+    shelfHelp: "Everything you've uploaded lives here. Tap a title to open the book.",
     pendingKicker: "To add",
     pendingBadge: "To add",
     pendingHelp:
-      "These books are on your reading lists but aren't in the library yet. Upload the EPUBs, then hit Refresh in Themes & lists to match them automatically.",
+      "On your reading lists, not uploaded yet. Upload the EPUBs, then hit Refresh in Themes & lists.",
     pendingFrom: (themes: string[]) => `From: ${themes.join(", ")}`,
     unknownAuthor: "Unknown author",
+    unknownLanguage: "Unknown language",
     expandAll: (n: number) => `Show all ${n}`,
     collapse: "Show less",
     emptyTitle: "Upload your first EPUB",
