@@ -28,8 +28,8 @@ export async function POST(request: Request) {
   const admin = createAdminSupabase();
   try {
     const user = await requireUser();
-    // 前端按 40 段分批，长章节会产生多次请求，故额度放宽到 20 次/分
-    if (!rateLimit(`translate:${user.id}`, 20, 60_000)) {
+    // 前端按 10 段一批逐段显示，长章节会有十余次请求，故额度放宽到 40 次/分
+    if (!rateLimit(`translate:${user.id}`, 40, 60_000)) {
       return NextResponse.json(
         { error: tApi(await getRequestLocale(), "翻译请求过于频繁，请稍后再试") },
         { status: 429 },

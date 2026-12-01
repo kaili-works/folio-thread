@@ -254,37 +254,57 @@ export default function BookReader() {
     setTranslating(true);
     setTranslations({});
     setTranslateError("");
-    try {
-      // 服务端单次最多 40 段，长章节需要分批，否则整章会被 400 拒绝
-      const BATCH = 40;
-      const merged: Record<string, string> = {};
-      let failed = 0;
-      for (let i = 0; i < ids.length; i += BATCH) {
+    // 逐段显示：按小批量请求，每批返回即渲染，不必等整章翻完才出现译文。
+    // 服务端单次上限 40 段，这里取 10 段一批、两路并发：首屏约 1–2 秒就有第一批译文。
+    const BATCH = 10;
+    const batches: string[][] = [];
+    for (let i = 0; i < ids.length; i += BATCH) {
+      batches.push(ids.slice(i, i + BATCH));
+    }
+
+    let failed = 0;
+    let stopped = false;
+
+    const runBatch = async (batch: string[]) => {
+      try {
         const res = await fetch("/api/translate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ paragraphIds: ids.slice(i, i + BATCH) }),
+          body: JSON.stringify({ paragraphIds: batch }),
         });
         const json = await res.json().catch(() => ({}));
-        if (json.translations) Object.assign(merged, json.translations);
+        if (json.translations) {
+          // 增量合并，已返回的段落立即换成译文
+          setTranslations((prev) => ({ ...prev, ...json.translations }));
+        }
         if (Array.isArray(json.failed)) failed += json.failed.length;
         if (!res.ok) {
+          stopped = true;
           const msg = typeof json.error === "string" ? json.error : "";
           setTranslateError(
             msg.includes("DEEPSEEK_API_KEY")
               ? t.reader.noApiKey
               : msg || t.reader.translateFailed,
           );
-          break;
         }
+      } catch {
+        // 网络失败：停止后续批次，已翻译的段落保留
+        stopped = true;
+        setTranslateError(t.reader.translateFailed);
       }
-      setTranslations(merged);
-      // 部分或全部段落翻译失败时，服务端返回的是原文，明确告诉用户
-      if (failed > 0) setTranslateError(t.reader.translateFailed);
-    } catch {
-      // 翻译失败：保持原文显示
-      setTranslateError(t.reader.translateFailed);
-    }
+    };
+
+    const workers = Array.from({ length: 2 }, async () => {
+      while (!stopped) {
+        const batch = batches.shift();
+        if (!batch) break;
+        await runBatch(batch);
+      }
+    });
+    await Promise.all(workers);
+
+    // 部分段落翻译失败时，服务端返回的是原文，明确告诉用户
+    if (failed > 0) setTranslateError(t.reader.translateFailed);
     setTranslating(false);
   }
 
@@ -706,7 +726,7 @@ export default function BookReader() {
             <Icon name="head" />
           </button>
           {needsTranslation &&
-            (Object.keys(translations).length > 0 ? (
+            (Object.keys(translations).length > 0 && !translating ? (
               <button
                 className="reader-mini"
                 onClick={() => setShowTranslation(!showTranslation)}
@@ -939,6 +959,7 @@ export default function BookReader() {
                   <div id="reader-audio" className="reader-audio-anchor">
                   <AudioReader
                     openSignal={audioSignal}
+                    lang={isChinese ? "zh" : "en"}
                     chapterTitle={activeChapter.title}
                     segments={paragraphs
                       .filter(
