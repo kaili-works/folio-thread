@@ -66,6 +66,12 @@ export interface DemoCopy {
   navNotes: string;
   navMarket: string;
   navGuide: string;
+  // 手机底栏的短标签
+  tabMarket: string;
+  tabNewTheme: string;
+  tabToday: string;
+  tabLibrary: string;
+  tabStats: string;
   guideKicker: string;
   guideAria: string;
   guideClose: string;
@@ -264,6 +270,11 @@ const demoCopy: Record<Locale, DemoCopy> = {
     navNotes: "笔记",
     navMarket: "书单市集",
     navGuide: "指南",
+    tabMarket: "市集",
+    tabNewTheme: "新建",
+    tabToday: "今日",
+    tabLibrary: "书库",
+    tabStats: "统计",
     guideKicker: "Guide · 操作指南",
     guideAria: "操作指南",
     guideClose: "关闭操作指南",
@@ -494,6 +505,11 @@ const demoCopy: Record<Locale, DemoCopy> = {
     navNotes: "Notes",
     navMarket: "Book-list market",
     navGuide: "Guide",
+    tabMarket: "Market",
+    tabNewTheme: "New",
+    tabToday: "Today",
+    tabLibrary: "Library",
+    tabStats: "Stats",
     guideKicker: "Guide · How it works",
     guideAria: "Guide",
     guideClose: "Close guide",

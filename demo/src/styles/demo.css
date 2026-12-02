@@ -1301,3 +1301,10 @@ body {
   border-left: 3px solid var(--ft-green);
   padding-left: 10px;
 }
+
+/* 手机底栏固定 60px，给页面内容留出空间，避免页脚被盖住 */
+@media (max-width: 640px) {
+  .demo-shell {
+    padding-bottom: 60px;
+  }
+}

@@ -134,6 +134,39 @@ function Shell() {
         </header>
       )}
 
+      {/* 手机底栏：顶栏导航在 ≤640 隐藏，这里给五个主入口 */}
+      {!isReader && (
+        <nav className="app-tabs">
+          <NavLink to="/market" aria-label={d.navMarket} title={d.navMarket}>
+            <Icon name="market" size={20} />
+            <span className="tab-label">{d.tabMarket}</span>
+          </NavLink>
+          <NavLink
+            to="/themes"
+            className={({ isActive }) => `tab-plus${isActive ? " active" : ""}`}
+            aria-label={d.tabNewTheme}
+            title={d.tabNewTheme}
+          >
+            <span className="plus-circle">
+              <Icon name="plus" size={16} />
+            </span>
+            <span className="tab-label">{d.tabNewTheme}</span>
+          </NavLink>
+          <NavLink to="/today" aria-label={d.navToday} title={d.navToday}>
+            <Icon name="today" size={20} />
+            <span className="tab-label">{d.tabToday}</span>
+          </NavLink>
+          <NavLink to="/library" aria-label={d.navLibrary} title={d.navLibrary}>
+            <Icon name="library" size={20} />
+            <span className="tab-label">{d.tabLibrary}</span>
+          </NavLink>
+          <NavLink to="/stats" aria-label={d.navStats} title={d.navStats}>
+            <Icon name="stats" size={20} />
+            <span className="tab-label">{d.tabStats}</span>
+          </NavLink>
+        </nav>
+      )}
+
       <main>
         <Suspense fallback={<div className="container app-main demo-note">…</div>}>
           <Routes>

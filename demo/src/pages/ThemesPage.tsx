@@ -51,6 +51,8 @@ export default function ThemesPage() {
   const [budgetDraft, setBudgetDraft] = useState("30");
   const [aiBusy, setAiBusy] = useState<string | null>(null);
   const [manageOpen, setManageOpen] = useState(false);
+  // 手机端主题选择抽屉
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [confirmItemId, setConfirmItemId] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState(false);
@@ -417,6 +419,104 @@ export default function ThemesPage() {
             {d.aiSettings}
           </Link>
         </p>
+      )}
+
+      {/* 手机端：主题收成一行入口，点开用底部抽屉切换 */}
+      {themes.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="theme-select-bar"
+            onClick={() => setPickerOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={pickerOpen}
+          >
+            <span className="ls">
+              <span className="kicker">{d.myThemes(themes.length)}</span>
+              <span className="name">
+                {active?.theme.name ?? d.myThemes(themes.length)}
+              </span>
+              {active && (
+                <span className="budget">
+                  {active.theme.daily_budget_minutes} {d.unitMinutes}
+                </span>
+              )}
+            </span>
+            <span className="chev" aria-hidden="true">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 10 10"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M2 4 L5 7 L8 4" />
+              </svg>
+            </span>
+          </button>
+
+          {pickerOpen && (
+            <div
+              className="theme-picker"
+              role="dialog"
+              aria-modal="true"
+              aria-label={d.myThemes(themes.length)}
+              onClick={() => setPickerOpen(false)}
+            >
+              <div className="theme-sheet" onClick={(event) => event.stopPropagation()}>
+                <div className="theme-sheet-grab" aria-hidden="true" />
+                <div className="theme-sheet-head">
+                  <b>{d.myThemes(themes.length)}</b>
+                </div>
+                {themes.map((theme) => {
+                  const isActive = theme.id === id;
+                  return (
+                    <div
+                      key={theme.id}
+                      className={`picker-item${isActive ? " on" : ""}${
+                        theme.status === "shelved" ? " shelved" : ""
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        className="picker-main"
+                        onClick={() => {
+                          navigate(`/themes/${theme.id}`);
+                          setPickerOpen(false);
+                        }}
+                      >
+                        <span className="txt">
+                          <span className="nm">
+                            {theme.name}
+                            {theme.status === "priority" && (
+                              <span className="chip solid">{d.priority}</span>
+                            )}
+                            {theme.status === "shelved" && (
+                              <span className="chip">{d.shelve}</span>
+                            )}
+                          </span>
+                          <span className="sub">
+                            {d.railMeta(
+                              theme.book_count,
+                              theme.done_count,
+                              theme.daily_budget_minutes,
+                            )}
+                          </span>
+                        </span>
+                        <span className="check" aria-hidden="true">
+                          {isActive ? "✓" : ""}
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {loading && themes.length === 0 ? (
