@@ -161,6 +161,11 @@ export default function ThemesPage() {
   const [bookProgress, setBookProgress] = useState<
     Record<string, { done: number; total: number; current: number }>
   >({});
+  // 本人书库，供「绑定本地书」下拉使用
+  const [libraryDocs, setLibraryDocs] = useState<
+    { id: string; title: string; author: string | null }[]
+  >([]);
+  const [bindingId, setBindingId] = useState<string | null>(null);
   const [genPoints, setGenPoints] = useState(false);
   const syncGuard = useRef(false);
   // 每个清单只自动补一次知识点，避免失败后反复请求
@@ -317,6 +322,7 @@ export default function ThemesPage() {
       };
     });
     setItems(mapped as ListItem[]);
+    setLibraryDocs((docs ?? []) as any[]);
     setListLoading(false);
 
     // 每本书的章节级进度：路径视图显示「第几章 / 百分比」
@@ -682,6 +688,42 @@ export default function ThemesPage() {
     } else {
       setMessage(t.themes.replaceFailed(json.error ?? res.status));
     }
+  }
+
+  // 手动把清单项绑定到本人书库中的书（或取消绑定）
+  async function bindDocument(itemId: string, documentId: string | null) {
+    if (bindingId) return;
+    setBindingId(itemId);
+    setMessage("");
+    const res = await fetch(`/api/lists/items/${itemId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ document_id: documentId }),
+    });
+    const json = await res.json().catch(() => ({}));
+    setBindingId(null);
+    if (!res.ok) {
+      setMessage(t.themes.bindFailed(json.error ?? res.status));
+      return;
+    }
+    const doc = documentId
+      ? libraryDocs.find((d) => d.id === documentId)
+      : null;
+    setItems((prev) =>
+      prev.map((it) =>
+        it.id === itemId
+          ? {
+              ...it,
+              document_id: documentId,
+              availability: documentId ? "readable" : "pending_supplement",
+              documents: doc
+                ? { title: doc.title, author: doc.author ?? "" }
+                : null,
+            }
+          : it,
+      ),
+    );
+    setMessage(doc ? t.themes.bindDone(doc.title) : t.themes.bindCleared);
   }
 
   // 存量理由不是当前界面语言时，按当前语言重写（书不变）
@@ -1744,6 +1786,26 @@ export default function ThemesPage() {
                               {author || t.themes.notInLibrary}
                             </p>
                           )}
+                          <div className="bind-row">
+                            <span className="bind-label">
+                              {t.themes.bindBook}
+                            </span>
+                            <select
+                              className="bind-select"
+                              value={it.document_id ?? ""}
+                              onChange={(e) =>
+                                bindDocument(it.id, e.target.value || null)
+                              }
+                              disabled={bindingId === it.id}
+                            >
+                              <option value="">{t.themes.bindNone}</option>
+                              {libraryDocs.map((d) => (
+                                <option key={d.id} value={d.id}>
+                                  {d.title}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                           {it.reason && (
                             <p
                               className={`r${
@@ -1967,6 +2029,7 @@ export default function ThemesPage() {
                     <li>{t.themes.helpLock}</li>
                     <li>{t.themes.helpShelve}</li>
                     <li>{t.themes.helpPending}</li>
+                    <li>{t.themes.helpBind}</li>
                     <li>{t.themes.helpDelete}</li>
                   </ul>
                 </details>
