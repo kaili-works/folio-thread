@@ -14,6 +14,7 @@ type PackItem = {
   chapter_start: number;
   chapter_end: number;
   chapter_ids: string[];
+  chapter_titles?: string[];
   planned_minutes: number;
   reason: string;
   weread?: {
@@ -661,6 +662,26 @@ export default function DailyPackCard({
                       {names[it.theme_id] ?? t.today.unknownTheme} ·{" "}
                       {t.today.readingOrder(i + 1)}
                     </p>
+                    {!it.weread && (it.chapter_titles?.length ?? 0) > 0 && (
+                      <ul className="pack-card-chapters">
+                        {it.chapter_titles!.slice(0, 5).map((title, ci) => (
+                          <li key={it.chapter_ids[ci] ?? ci}>
+                            <Link
+                              href={`/books/${it.document_id}?chapter=${it.chapter_ids[ci]}&slice=${it.chapter_start}-${it.chapter_end}`}
+                            >
+                              {title || t.today.unknownChapter}
+                            </Link>
+                          </li>
+                        ))}
+                        {it.chapter_titles!.length > 5 && (
+                          <li className="more">
+                            {t.today.moreChapters(
+                              it.chapter_titles!.length - 5,
+                            )}
+                          </li>
+                        )}
+                      </ul>
+                    )}
                     {it.reason && <p className="pack-card-why">{it.reason}</p>}
                     {it.weread && (
                       <div className="weread-track">

@@ -2110,6 +2110,34 @@ details.plain ul {
   color: #9ca3af;
 }
 
+.list-item .bind-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+
+.list-item .bind-label {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--ft-faint, #9ca3af);
+}
+
+.list-item .bind-select {
+  max-width: 220px;
+  padding: 3px 6px;
+  border: 1px solid var(--ft-green-line, #e5e5e0);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ft-ink-2, #45483d);
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.list-item .bind-select:disabled {
+  opacity: 0.6;
+}
+
 .list-item .r {
   margin: 0;
   font-size: 12px;
@@ -6383,6 +6411,43 @@ body:has(.auth-split) {
 
 .pack-card-by {
   margin: 3px 0 0;
+  color: var(--ft-muted);
+  font-size: 11.5px;
+}
+
+.pack-card-chapters {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pack-card-chapters li {
+  color: var(--ft-ink-2);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.pack-card-chapters li::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--ft-muted);
+}
+
+.pack-card-chapters a {
+  color: var(--ft-ink-2);
+  text-decoration: none;
+}
+
+.pack-card-chapters a:hover {
+  color: var(--ft-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pack-card-chapters .more {
   color: var(--ft-muted);
   font-size: 11.5px;
 }

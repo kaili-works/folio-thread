@@ -89,6 +89,11 @@ export const en: Dict = {
     uploaded: "Uploaded",
     locked: "Locked",
     notInLibrary: "Not in library",
+    bindBook: "Local book",
+    bindNone: "Not bound",
+    bindDone: (title: string) => `Bound to “${title}”.`,
+    bindCleared: "Binding removed.",
+    bindFailed: (error: string | number) => `Couldn't bind: ${error}`,
     pointsPending: "Key points pending",
     chapterProgress: (current: number, total: number, pct: number) =>
       `Ch. ${current}/${total} · ${pct}%`,
@@ -136,6 +141,8 @@ export const en: Dict = {
       "Shelve: set it aside for now and restore it whenever you're ready.",
     helpPending:
       "To add: this book isn't in your library yet. Upload the EPUB, then hit Refresh to make it readable.",
+    helpBind:
+      "Local book: when auto-matching fails or picks the wrong book, choose one from your own library to make this item readable.",
     helpDelete: "Delete: remove this item from the list.",
     statusHelp:
       "Mark themes you want to read first as Priority, and pause others as Shelved. Shelved themes won't enter today's reading. Regenerate in Today after changing.",
@@ -220,6 +227,8 @@ export const en: Dict = {
       `Chapter ${chapter} · ${formatDuration(minutes, "en")}`,
     chapterRange: (start: number, end: number, minutes: number) =>
       `Chapters ${start}–${end} · ${formatDuration(minutes, "en")}`,
+    unknownChapter: "Untitled chapter",
+    moreChapters: (n: number) => `and ${n} more`,
     wereadChip: (minutes: number) =>
       `WeRead · about ${formatDuration(minutes, "en")}`,
     startReading: "Start reading",

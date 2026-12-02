@@ -10,6 +10,8 @@ type PackItem = {
   chapter_start: number;
   chapter_end: number;
   chapter_ids: string[];
+  // 与 chapter_ids 一一对应的章节名，今日包里直接展示
+  chapter_titles?: string[];
   planned_minutes: number;
   reason: string;
   // 书库没有、但在微信读书可读的书：没有本地章节，只有跳转链接
@@ -166,7 +168,7 @@ export async function generateDailyPack(
             .maybeSingle(),
           admin
             .from("chapters")
-            .select("id, order_index, word_count_original")
+            .select("id, order_index, title, word_count_original")
             .eq("document_id", item.document_id)
             .order("order_index"),
           admin
@@ -205,6 +207,7 @@ export async function generateDailyPack(
         chapter_start: selected[0].order_index,
         chapter_end: selected[selected.length - 1].order_index,
         chapter_ids: selected.map((c) => c.id),
+        chapter_titles: selected.map((c) => c.title ?? ""),
         planned_minutes: theme.daily_budget_minutes ?? 30,
         reason: item.reason ?? "",
       };
@@ -230,6 +233,7 @@ export async function generateDailyPack(
   ];
   const completedSet = new Set<string>();
   const chapterOrder = new Map<string, number>();
+  const chapterTitles = new Map<string, string>();
   if (existingChapterIds.length > 0) {
     const [{ data: prog }, { data: chs }] = await Promise.all([
       admin
@@ -239,7 +243,7 @@ export async function generateDailyPack(
         .in("chapter_id", existingChapterIds),
       admin
         .from("chapters")
-        .select("id, order_index")
+        .select("id, order_index, title")
         .in("id", existingChapterIds),
     ]);
     for (const p of prog ?? []) {
@@ -247,6 +251,7 @@ export async function generateDailyPack(
     }
     for (const c of chs ?? []) {
       chapterOrder.set(c.id, c.order_index);
+      chapterTitles.set(c.id, c.title ?? "");
     }
   }
 
@@ -263,6 +268,7 @@ export async function generateDailyPack(
     retained.push({
       ...it,
       chapter_ids: ids,
+      chapter_titles: ids.map((cid) => chapterTitles.get(cid) ?? ""),
       chapter_start: chapterOrder.get(ids[0]) ?? it.chapter_start,
       chapter_end: chapterOrder.get(ids[ids.length - 1]) ?? it.chapter_end,
     });
@@ -296,9 +302,19 @@ export async function generateDailyPack(
     );
     if (idx >= 0) {
       const cur = merged[idx];
+      // 按 id 合并章节与标题，保持两者下标一致
+      const pairs = new Map<string, string>();
+      cur.chapter_ids.forEach((id, i) =>
+        pairs.set(id, cur.chapter_titles?.[i] ?? ""),
+      );
+      ni.chapter_ids.forEach((id, i) =>
+        pairs.set(id, ni.chapter_titles?.[i] ?? ""),
+      );
+      const ids = [...pairs.keys()];
       merged[idx] = {
         ...cur,
-        chapter_ids: [...new Set([...cur.chapter_ids, ...ni.chapter_ids])],
+        chapter_ids: ids,
+        chapter_titles: ids.map((id) => pairs.get(id) ?? ""),
         chapter_start: Math.min(cur.chapter_start, ni.chapter_start),
         chapter_end: Math.max(cur.chapter_end, ni.chapter_end),
         reason: ni.reason || cur.reason,

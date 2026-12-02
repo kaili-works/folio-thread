@@ -88,6 +88,11 @@ export const zh = {
     uploaded: "已上传",
     locked: "已锁定",
     notInLibrary: "书库中暂无此书",
+    bindBook: "绑定本地书",
+    bindNone: "未绑定",
+    bindDone: (title: string) => `已绑定《${title}》。`,
+    bindCleared: "已取消绑定。",
+    bindFailed: (error: string | number) => `绑定失败：${error}`,
     pointsPending: "知识点待生成",
     chapterProgress: (current: number, total: number, pct: number) =>
       `第 ${current}/${total} 章 · ${pct}%`,
@@ -131,6 +136,8 @@ export const zh = {
     helpShelve: "搁置：先放到一边，稍后再读（之后可「恢复」）。",
     helpPending:
       "待补充：这本书还不在你的书库，上传 EPUB 后点「刷新」即可转为可读。",
+    helpBind:
+      "绑定本地书：自动匹配对不上或匹配错时，从本人书库手动选一本即可排入今日包。",
     helpDelete: "删除：把这一项从清单里移除。",
     statusHelp:
       "想先读的主题设为「优先」，暂时不读的设为「搁置」，搁置的主题不会排进今日包。改完到「今日」重新生成。",
@@ -206,6 +213,8 @@ export const zh = {
       `第 ${chapter} 章 · ${formatDuration(minutes, "zh")}`,
     chapterRange: (start: number, end: number, minutes: number) =>
       `第 ${start}–${end} 章 · ${formatDuration(minutes, "zh")}`,
+    unknownChapter: "未命名章节",
+    moreChapters: (n: number) => `等 ${n} 章`,
     wereadChip: (minutes: number) =>
       `微信读书 · 建议 ${formatDuration(minutes, "zh")}`,
     startReading: "开始阅读",
