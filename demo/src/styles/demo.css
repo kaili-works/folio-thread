@@ -1,0 +1,1303 @@
+/* 体验版布局。基础变量、字体、图标与按钮样式来自主线 globals.css，
+   这里只使用主线的 --ft-* / --reader-* 变量，保证和正式版同一套视觉。 */
+
+:root {
+  --demo-bg: var(--ft-canvas);
+  --demo-panel: var(--ft-paper);
+  --demo-ink: var(--ft-ink);
+  --demo-muted: var(--ft-muted);
+  --demo-line: var(--ft-rule);
+  --demo-accent: var(--ft-green);
+  --demo-accent-soft: var(--ft-green-soft);
+}
+
+body {
+  background: var(--demo-bg);
+  color: var(--demo-ink);
+}
+
+.demo-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--demo-bg);
+}
+
+/* 顶栏 */
+.demo-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--ft-paper);
+  border-bottom: 1px solid var(--demo-line);
+}
+
+.demo-header-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  height: 56px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 品牌标记复用主线的 .app-logo（::before 是菱形纸叶），这里只补链接颜色 */
+.demo-logo {
+  color: var(--ft-ink);
+  text-decoration: none;
+}
+
+.demo-badge {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--demo-accent);
+  background: var(--demo-accent-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.demo-nav {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.demo-nav-link {
+  color: var(--demo-muted);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.demo-nav-link:hover,
+.demo-nav-link.active {
+  color: var(--demo-ink);
+  background: #f2f4ea;
+}
+
+/* 顶栏图标链接显式设色：否则 currentColor 会继承 <a> 默认的链接色（未访问蓝 / 已访问紫） */
+.app-header-right a.icon-only,
+.app-header-right a.icon-only:visited {
+  color: var(--ft-muted);
+}
+
+.app-header-right a.icon-only:hover {
+  color: var(--ft-ink);
+}
+
+.demo-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--demo-line);
+  color: var(--demo-muted);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+
+.demo-lang:hover {
+  background: #f4f6ef;
+  border-color: var(--demo-line);
+  color: var(--demo-ink);
+}
+
+/* 主体 */
+.demo-main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+}
+
+.demo-footer {
+  border-top: 1px solid var(--demo-line);
+  padding: 20px 24px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--demo-muted);
+}
+
+/* 首页 hero */
+.demo-hero {
+  padding: 24px 0 40px;
+  max-width: 680px;
+}
+
+.demo-kicker {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--demo-muted);
+}
+
+.demo-hero-title {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  line-height: 1.25;
+  font-weight: 600;
+  margin: 0 0 16px;
+  letter-spacing: 0.01em;
+}
+
+.demo-hero-body {
+  margin: 0 0 26px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--demo-muted);
+}
+
+.demo-hero-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.demo-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: var(--demo-ink);
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.demo-button:hover {
+  background: #3a3d31;
+}
+
+/* 三栏特性 */
+.demo-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.demo-feature {
+  background: var(--demo-panel);
+  border: 1px solid var(--demo-line);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+
+.demo-feature h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.demo-feature p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--demo-muted);
+}
+
+/* 区块 */
+.demo-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.demo-section-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.demo-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--demo-accent);
+  text-decoration: none;
+  font-size: 13.5px;
+}
+
+.demo-text-link:hover {
+  text-decoration: underline;
+}
+
+.demo-back {
+  margin-bottom: 20px;
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.demo-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--demo-panel);
+  border: 1px solid var(--demo-line);
+  border-radius: 12px;
+  padding: 18px 20px;
+  text-decoration: none;
+  color: var(--demo-ink);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.demo-card:hover {
+  border-color: #c9d3bf;
+  transform: translateY(-2px);
+}
+
+.demo-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.demo-card-count {
+  font-size: 12px;
+  color: var(--demo-muted);
+}
+
+.demo-card-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.demo-card-body {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--demo-muted);
+  flex: 1;
+}
+
+.demo-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--demo-muted);
+  border-top: 1px dashed var(--demo-line);
+  padding-top: 12px;
+}
+
+.demo-card-link {
+  color: var(--demo-accent);
+}
+
+/* 标签 */
+.demo-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--demo-accent-soft);
+  color: var(--demo-accent);
+}
+
+.demo-chip-priority {
+  background: #f6efdc;
+  color: #8a6a22;
+}
+
+.demo-chip-muted {
+  background: #f1f2ec;
+  color: var(--demo-muted);
+}
+
+/* 页头 */
+.demo-page-head {
+  margin-bottom: 28px;
+}
+
+.demo-page-head h1 {
+  margin: 12px 0 10px;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.demo-page-body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--demo-muted);
+  max-width: 640px;
+}
+
+.demo-meta-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: var(--demo-muted);
+}
+
+/* 书单 */
+.demo-books {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.demo-book {
+  display: flex;
+  gap: 16px;
+  background: var(--demo-panel);
+  border: 1px solid var(--demo-line);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.demo-book-index {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--demo-accent-soft);
+  color: var(--demo-accent);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.demo-book-main {
+  min-width: 0;
+}
+
+.demo-book-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.demo-book-head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.demo-book-author {
+  font-size: 12.5px;
+  color: var(--demo-muted);
+}
+
+.demo-book-label {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--demo-muted);
+}
+
+.demo-book-reason {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #3d4034;
+}
+
+.demo-book-foot {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--demo-muted);
+}
+
+.demo-note {
+  margin: 18px 0 0;
+  font-size: 12px;
+  color: var(--demo-muted);
+}
+
+.demo-panel {
+  padding: 40px 0;
+}
+
+/* 响应式：900 以下两列，640 以下单列 */
+@media (max-width: 900px) {
+  .demo-grid,
+  .demo-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .demo-header-inner {
+    padding: 0 16px;
+    gap: 8px;
+  }
+
+  .demo-main {
+    padding: 28px 16px 56px;
+  }
+
+  .demo-hero-title {
+    font-size: 30px;
+  }
+
+  .demo-features,
+  .demo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-page-head h1 {
+    font-size: 26px;
+  }
+
+  .demo-book {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .demo-nav-link {
+    padding: 6px;
+  }
+
+  .demo-library-item {
+    align-items: flex-start;
+  }
+
+  .demo-library-actions-col {
+    align-items: flex-start;
+  }
+
+  .demo-reader-toolbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .reader-toolbar-group button {
+    padding: 4px 8px;
+  }
+}
+
+/* ========== 书库 ========== */
+
+.demo-library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.demo-button-ghost {
+  background: transparent;
+  color: var(--demo-ink);
+  border: 1px solid var(--demo-line);
+}
+
+.demo-button-ghost:hover {
+  background: var(--ft-paper-2);
+}
+
+.demo-empty {
+  border: 1px dashed var(--demo-line);
+  border-radius: 12px;
+  padding: 36px 24px;
+  text-align: center;
+  background: var(--demo-panel);
+}
+
+.demo-empty h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+}
+
+.demo-empty p {
+  margin: 0;
+  color: var(--demo-muted);
+  font-size: 14px;
+}
+
+.demo-library {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.demo-library-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--demo-panel);
+  border: 1px solid var(--demo-line);
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+
+.demo-cover {
+  width: 48px;
+  height: 68px;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  background: var(--ft-green-soft);
+  color: var(--ft-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 20px;
+}
+
+.demo-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.demo-library-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.demo-library-main h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+}
+
+.demo-library-author {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  color: var(--demo-muted);
+}
+
+.demo-library-meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--demo-muted);
+}
+
+.demo-library-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.demo-link-button {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  color: var(--demo-accent);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.demo-link-button:hover {
+  background: none;
+  text-decoration: underline;
+}
+
+.demo-danger {
+  color: #a4443c;
+}
+
+.demo-error {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fbeeea;
+  color: #a4443c;
+  font-size: 13px;
+}
+
+/* ========== 阅读器 ========== */
+/* 正文排版直接复用主线的 .reader-* 类，这里只处理页面容器与工具栏位置 */
+
+.demo-reader {
+  background: var(--reader-bg);
+  min-height: 60vh;
+}
+
+.demo-reader-toolbar {
+  /* 正式版顶栏不是 sticky，工具栏直接贴视口顶部 */
+  top: 0;
+}
+
+.demo-toc {
+  display: flex;
+  flex-direction: column;
+  max-width: 680px;
+  margin: 16px auto 0;
+  padding: 8px;
+  background: var(--reader-sidebar-bg);
+  border: 1px solid var(--reader-border);
+  border-radius: 10px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.demo-toc button {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: var(--reader-fg);
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.demo-toc button:hover {
+  background: var(--reader-hover);
+}
+
+.demo-toc button.active {
+  background: var(--reader-selected);
+}
+
+.demo-toc-index {
+  color: var(--reader-muted);
+  font-size: 11px;
+  min-width: 18px;
+}
+
+.demo-reader-content {
+  padding-top: 36px;
+}
+
+/* 正式版里正文块有点击选中态；体验版暂不支持笔记，去掉可点击的错觉 */
+.demo-reader .reader-block {
+  cursor: text;
+}
+
+.demo-reader .reader-block:hover {
+  background: transparent;
+}
+
+.demo-reader-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--reader-border);
+}
+
+.demo-reader-nav .demo-button {
+  background: var(--reader-fg);
+  color: var(--reader-bg);
+}
+
+.demo-reader-nav .demo-button-ghost {
+  background: transparent;
+  color: var(--reader-fg);
+  border-color: var(--reader-border);
+}
+
+.demo-reader-nav .demo-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ========== 绑定本地书 ========== */
+
+.demo-bind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--demo-line);
+}
+
+.demo-bind-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--demo-muted);
+}
+
+.demo-bind-label > span {
+  white-space: nowrap;
+}
+
+.demo-bind select {
+  font-family: inherit;
+  font-size: 12.5px;
+  padding: 5px 8px;
+  border: 1px solid var(--demo-line);
+  border-radius: 6px;
+  background: var(--demo-panel);
+  color: var(--demo-ink);
+  max-width: 260px;
+}
+
+.demo-bind-hint {
+  margin: 0;
+}
+
+/* ========== 今日阅读包 ========== */
+
+.demo-today-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.demo-today-books {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.demo-today-book {
+  background: var(--demo-panel);
+  border: 1px solid var(--demo-line);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.demo-today-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.demo-today-head h2 {
+  margin: 10px 0 4px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.demo-chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.demo-chapter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--demo-line);
+}
+
+.demo-chapter:first-child {
+  border-top: none;
+}
+
+.demo-chapter-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--demo-ink);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.demo-chapter-title:hover {
+  text-decoration: underline;
+}
+
+.demo-chapter-meta {
+  font-size: 11.5px;
+  color: var(--demo-muted);
+}
+
+.demo-check {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--demo-line);
+  background: transparent;
+  color: var(--demo-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.demo-check:hover {
+  border-color: var(--demo-accent);
+  color: var(--demo-accent);
+  background: var(--ft-green-soft);
+}
+
+.demo-empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.demo-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--reader-border);
+  color: var(--reader-fg);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.demo-done:hover {
+  background: var(--reader-hover);
+  border-color: var(--reader-border);
+}
+
+.demo-done.is-done {
+  background: var(--ft-green-soft);
+  border-color: var(--ft-green-line);
+  color: var(--ft-green-dark);
+}
+
+@media (max-width: 640px) {
+  .demo-today-head {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .demo-chapter-meta {
+    display: none;
+  }
+}
+
+/* ========== 顶栏图标入口 ========== */
+
+@media (max-width: 640px) {
+  /* 375px 下顶栏元素过多，收掉副标/徽标与语言文字，只留图标 */
+  .demo-badge {
+    display: none;
+  }
+
+  .demo-logo em {
+    display: none;
+  }
+
+  .demo-nav {
+    gap: 0;
+  }
+
+  .demo-nav-link {
+    font-size: 12.5px;
+    padding: 6px 5px;
+  }
+
+  .demo-lang {
+    padding: 5px 8px;
+  }
+
+  .demo-lang span {
+    display: none;
+  }
+}
+
+.demo-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--demo-muted);
+  text-decoration: none;
+}
+
+.demo-icon-link:hover {
+  background: #f2f4ea;
+  color: var(--demo-ink);
+}
+
+/* ========== AI 设置 ========== */
+
+.demo-settings {
+  background: var(--demo-panel);
+  border: 1px solid var(--demo-line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  max-width: 640px;
+}
+
+.demo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 12.5px;
+  color: var(--demo-muted);
+}
+
+.demo-field-label {
+  font-size: 12.5px;
+  color: var(--demo-muted);
+}
+
+.demo-field input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--demo-line);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13.5px;
+  background: #fff;
+  color: var(--demo-ink);
+  margin-bottom: 0;
+}
+
+.demo-field input:focus {
+  outline: none;
+  border-color: var(--demo-accent);
+}
+
+.demo-segment {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--demo-line);
+  border-radius: 999px;
+  width: max-content;
+}
+
+.demo-segment button {
+  background: transparent;
+  border: 0;
+  color: var(--demo-muted);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+}
+
+.demo-segment button:hover {
+  background: #f2f4ea;
+  border-color: transparent;
+}
+
+.demo-segment button.active {
+  background: var(--demo-ink);
+  color: #fff;
+}
+
+.demo-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.demo-status {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+}
+
+.demo-status-ok {
+  color: var(--ft-green-dark);
+}
+
+.demo-status-fail {
+  color: #a4443c;
+}
+
+/* ========== 主题页 AI 操作 ========== */
+
+.demo-ai-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.demo-action {
+  background: transparent;
+  border: 1px solid var(--demo-line);
+  color: var(--demo-muted);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.demo-action:hover {
+  background: #f2f4ea;
+  color: var(--demo-ink);
+  border-color: var(--demo-line);
+}
+
+.demo-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ========== 阅读器内 AI / 笔记 ========== */
+
+.demo-reader-toolbar {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.demo-reader-error {
+  max-width: 680px;
+  margin: 12px auto 0;
+}
+
+.demo-notes {
+  max-width: 680px;
+  margin: 16px auto 0;
+  padding: 16px 18px;
+  background: var(--reader-sidebar-bg);
+  border: 1px solid var(--reader-border);
+  border-radius: 10px;
+  color: var(--reader-fg);
+}
+
+.demo-notes-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.demo-notes-head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--reader-fg);
+}
+
+.demo-note-editor {
+  margin-bottom: 14px;
+}
+
+.demo-note-anchor {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  color: var(--reader-muted);
+}
+
+.demo-note-editor textarea {
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--reader-border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.7;
+  background: var(--reader-note-bg);
+  color: var(--reader-fg);
+}
+
+.demo-note-editor textarea:focus {
+  outline: none;
+  border-color: var(--demo-accent);
+}
+
+.demo-note-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.demo-note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demo-note-list li {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--reader-fg);
+}
+
+.demo-note-jump {
+  background: var(--reader-hover);
+  border: 0;
+  color: var(--reader-muted);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  height: 22px;
+}
+
+.demo-note-jump:hover {
+  background: var(--reader-selected);
+}
+
+/* 体验版在正式版路径视图里补的两处：推荐理由与绑定选择器 */.themes-page .demo-node-reason {
+  margin-top: 2px;
+  max-width: 72ch;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--ft-muted);
+}
+
+.demo-bind-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ft-muted);
+}
+
+.demo-bind-inline > span {
+  white-space: nowrap;
+}
+
+.demo-bind-inline select {
+  font-family: inherit;
+  font-size: 11.5px;
+  padding: 4px 6px;
+  border: 1px solid #dde5d6;
+  border-radius: 6px;
+  background: #f6f7ea;
+  color: var(--ft-ink);
+  max-width: 220px;
+}
+
+/* 删除主题的二次确认态 */
+.themes-page .item-act.danger.confirming {
+  border-color: #c0392b;
+  background: #fbeeea;
+  color: #c0392b;
+}
+
+/* 今日包：在正式版 pack-card 里补逐章勾选 */.demo-pack-chapters {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ft-rule-soft);
+}
+
+.demo-pack-chapter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ft-rule-soft);
+}
+
+.demo-pack-chapter:last-child {
+  border-bottom: 0;
+}
+
+.demo-pack-chapters .demo-chapter-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ft-ink);
+  text-decoration: none;
+}
+
+.demo-pack-chapters .demo-chapter-title:hover {
+  text-decoration: underline;
+}
+
+.demo-pack-chapters .demo-chapter-meta {
+  font-size: 11px;
+  color: var(--ft-faint);
+}
+
+/* 阅读器：正式版工具栏在手机上加翻译/笔记后需要换行 */
+.reader-toolbar {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.reader-bar-label {
+  white-space: nowrap;
+}
+
+.demo-reader-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.demo-reader-done.is-done {
+  background: var(--ft-green-soft);
+  border-color: var(--ft-green-line);
+  color: var(--ft-green-dark);
+}
+
+/* 书单市集：展开后的书目列表 */
+.market-books {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.market-books li {
+  color: var(--ft-ink);
+}
+
+.market-book-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
+.market-book-author {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--ft-muted);
+}
+
+.market-book-reason {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ft-muted);
+}
+
+/* 正文选中 / 有笔记 */
+.demo-reader .reader-block.selected {
+  background: var(--reader-selected);
+}
+
+.demo-reader .reader-block.has-note {
+  border-left: 3px solid var(--ft-green);
+  padding-left: 10px;
+}

@@ -14,7 +14,8 @@ export async function uploadBookMedia(
   let coverPath: string | null = null;
   if (book.cover) {
     const p = `${basePath}/cover${book.cover.ext}`;
-    const { error } = await client.storage.from(bucket).upload(p, book.cover.data, {
+    // 解析层返回 Uint8Array（浏览器可复用），Storage SDK 要求 Buffer/Blob
+    const { error } = await client.storage.from(bucket).upload(p, Buffer.from(book.cover.data), {
       contentType: book.cover.mediaType,
       upsert: true,
     });
@@ -25,7 +26,7 @@ export async function uploadBookMedia(
   const imagePathByKey = new Map<string, string>();
   for (const img of book.images) {
     const p = `${basePath}/images/${img.key}${img.ext}`;
-    const { error } = await client.storage.from(bucket).upload(p, img.data, {
+    const { error } = await client.storage.from(bucket).upload(p, Buffer.from(img.data), {
       contentType: img.mediaType,
       upsert: true,
     });

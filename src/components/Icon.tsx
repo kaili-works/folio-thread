@@ -35,7 +35,9 @@ export type IconName =
   | "today"
   | "globe"
   | "check"
-  | "user";
+  | "user"
+  | "pin"
+  | "restore";
 
 export function IconSprite() {
   return (
@@ -56,7 +58,7 @@ export function IconSprite() {
       <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 13.7-3.7L20 7" /><path d="M20 4v3h-3" /><path d="M20 15a8 8 0 0 1-13.7 3.7L4 17" /><path d="M4 20v-3h3" /></symbol>
       <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5" /><path d="m6 11 6-6 6 6" /></symbol>
       <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></symbol>
-      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 13.7-3.7L20 7" /><path d="M20 4v3h-3" /><path d="M20 15a8 8 0 0 1-13.7 3.7L4 17" /><path d="M4 20v-3h3" /></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 9h13" /><path d="m14 6 3 3-3 3" /><path d="M20 15H7" /><path d="m10 12-3 3 3 3" /></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></symbol>
       <symbol id="i-shelve" viewBox="0 0 24 24"><path d="M4 5h16v4H4z" /><path d="M5 9v10h14V9" /><path d="M10 13h4" /></symbol>
       <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16" /><path d="M9 7V5h6v2" /><path d="M6 7l1 13h10l1-13" /><path d="M10 11v6M14 11v6" /></symbol>
@@ -75,6 +77,8 @@ export function IconSprite() {
       <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17" /><path d="M12 3.5c2.4 2.4 3.7 5.3 3.7 8.5s-1.3 6.1-3.7 8.5c-2.4-2.4-3.7-5.3-3.7-8.5S9.6 5.9 12 3.5Z" /></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" /></symbol>
       <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="3.4" /><path d="M5.2 20c.6-3.6 3.4-5.6 6.8-5.6s6.2 2 6.8 5.6" /></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 4 3v2H6v-2l4-3-1-5Z" /><path d="M12 14v6" /></symbol>
+      <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 7h16" /><path d="M6 7v12h12V7" /><path d="M12 17v-5" /><path d="m9.5 14.5 2.5-2.5 2.5 2.5" /></symbol>
     </svg>
   );
 }

@@ -7,7 +7,8 @@ const xml = new XMLParser({ ignoreAttributes: false, removeNSPrefix: true });
 export interface ParsedImage {
   key: string;
   src: string;
-  data: Buffer;
+  // Uint8Array 而不是 Buffer：同一份解析代码要能在浏览器里跑（Buffer 在浏览器不存在）
+  data: Uint8Array;
   mediaType: string;
   ext: string;
 }
@@ -397,11 +398,11 @@ export async function parseEpub(buffer: ArrayBuffer | Buffer): Promise<ParsedBoo
   async function readImage(
     base: string,
     src: string,
-  ): Promise<{ data: Buffer; mediaType: string; ext: string } | null> {
+  ): Promise<{ data: Uint8Array; mediaType: string; ext: string } | null> {
     const fullPath = resolvePath(base, src);
     const file = zip.file(fullPath);
     if (!file) return null;
-    const data = (await file.async("nodebuffer")) as Buffer;
+    const data = await file.async("uint8array");
     const mediaType = guessMediaType(fullPath);
     return { data, mediaType, ext: extForMediaType(mediaType) };
   }

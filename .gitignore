@@ -1,6 +1,10 @@
 # dependencies
 /node_modules
 
+# 纯前端体验版（demo-static 分支）
+/demo/node_modules
+/demo/dist
+
 # next.js
 /.next/
 /out/
