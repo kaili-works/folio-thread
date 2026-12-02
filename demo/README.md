@@ -3,6 +3,9 @@
 纯前端演示站，独立于主线的 `open-source` 分支。目标是让没有服务器、没有账号的人打开就能走完
 「主题 → 书单 → 今日份额 → 读一章」。
 
+线上体验：<https://kaili-works.github.io/folio-thread/>（直接打开，无需安装；数据只存在本机浏览器）。
+首次访问默认英文并自动弹出操作指南；主题页从空状态开始，可在「书单市集」复制预置书单。
+
 ## 运行与构建
 
 ```bash
@@ -21,7 +24,7 @@ GitHub Pages。项目站点在子路径下，工作流会传 `VITE_BASE=/<repo>/
 | 库 | 内容 |
 | --- | --- |
 | `ft_demo_books` v1 | 书库元数据 + 解析后的正文 |
-| `ft_demo_content` v1 | 主题 / 清单项 / 阅读进度（首次由 `src/data/presets.json` 播种） |
+| `ft_demo_content` v1 | 主题 / 清单项 / 阅读进度 |
 | `ft_demo_ai` v1 | 段落译文（按书 + 章 + 段 + 语言 + 模型缓存）与本地笔记 |
 
 刻意拆成三个库：给已有库加 store 需要升版本，而版本升级会被旧标签页阻塞。
@@ -42,16 +45,16 @@ GitHub Pages。项目站点在子路径下，工作流会传 `VITE_BASE=/<repo>/
 
 ## 已知边界
 
-- 无账号、云端同步、多设备、统计、微信读书；听书只用浏览器内置语音，不接 edge-tts / Azure。
+- 无账号、云端同步、多设备、微信读书；统计只覆盖本机数据；听书只用浏览器内置语音，不接 edge-tts / Azure。
 - 单本 EPUB 上限 20 MB；IndexedDB 配额有限，清站点数据会丢失全部本地数据。
-- 预置书单：**异邦人与凝视**、**志业 VS 职业**两个主题各 5 本；仅《人群中的人》附带公版样章，其余需自备 EPUB。示例书为 Poe《The Man of the Crowd》（英文公版）。
+- 主题页默认空状态；「书单市集」提供 3 份预置书单，复制后才写入本地。仅《人群中的人》附带公版样章，其余需自备 EPUB。示例书为 Poe《The Man of the Crowd》（英文公版）。
 - 页面、数据层、demo 文案是体验版自己的；`src/lib/epub/parser.ts`、`ai-locale.ts`、
   `domains.ts`、`components/Icon.tsx`、`app/globals.css` 以只读方式复用主线，
   主线修 bug 后需要 `rebase` / cherry-pick 同步。
 
 ## 进度
 
-- S0：Vite 工程骨架、预置主题、Pages 工作流
+- S0：Vite 工程骨架、书单市集、Pages 工作流
 - S1：EPUB 浏览器解析、IndexedDB 书库、阅读器
 - S2：主题绑定、今日份额切片、完成勾选与重算
 - S3：自备 key（换书 / 生成知识点 / 逐段翻译）、浏览器听书、本地笔记
