@@ -267,7 +267,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     guideKicker: "Guide · 操作指南",
     guideAria: "操作指南",
     guideClose: "关闭操作指南",
-    guideStartTitle: "四步开始今天的阅读",
+    guideStartTitle: "三步开始今天的阅读",
     guideStartLead:
       "不用先建书单，也不用先读完全书。跟着顺序走一遍，就能形成每天固定的阅读节奏。",
     guidePrev: "上一步",
@@ -275,12 +275,8 @@ const demoCopy: Record<Locale, DemoCopy> = {
     guideFinish: "知道了",
     guideSteps: [
       {
-        title: "创建主题",
-        text: "在「主题与清单」写下想研究的主题；一时没有灵感，也可以先去「书单市集」复制一份预置清单。",
-      },
-      {
-        title: "生成并确认清单",
-        text: "用一句话描述你感兴趣的主题，点「创建并生成书单」；配置 AI Key 后，模型会推荐 5–6 本并由浅入深排好。",
+        title: "创建主题并生成清单",
+        text: "在「主题与清单」填好主题名称和一句话描述，点「创建并生成书单」；配置 AI Key 后，模型会推荐 5–6 本并由浅入深排好。没有灵感时，也可以先去「书单市集」复制一份预置清单。",
       },
       {
         title: "上传书并匹配",
@@ -293,7 +289,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     ],
     guideReaderTitle: "阅读器使用小贴士",
     guideReaderLead:
-      "四步走完之后，日常阅读都在阅读器里完成：默认停在今日份额，翻译、听书、进度和笔记随读随记。",
+      "三步走完之后，日常阅读都在阅读器里完成：默认停在今日份额，翻译、听书、进度和笔记随读随记。",
     guideReaderTips: [
       {
         label: "今日份额",
@@ -501,7 +497,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     guideKicker: "Guide · How it works",
     guideAria: "Guide",
     guideClose: "Close guide",
-    guideStartTitle: "Four steps to start today's reading",
+    guideStartTitle: "Three steps to start today's reading",
     guideStartLead:
       "You don't need a finished list or a finished book. Follow the sequence once and a daily reading rhythm forms.",
     guidePrev: "Back",
@@ -509,12 +505,8 @@ const demoCopy: Record<Locale, DemoCopy> = {
     guideFinish: "Got it",
     guideSteps: [
       {
-        title: "Create a theme",
-        text: "Describe the topic you want to explore in Themes & lists; or copy a ready-made list from the Book-list market.",
-      },
-      {
-        title: "Generate and confirm a list",
-        text: "Describe the topic in one line and hit “Create and generate”. With an AI key, the model picks 5–6 books and orders them easiest first.",
+        title: "Create a theme and generate a list",
+        text: "In Themes & lists, enter a name and a one-line description, then hit “Create and generate”. With an AI key, the model picks 5–6 books and orders them easiest first. Short on ideas? Copy a preset list from the Book-list market.",
       },
       {
         title: "Upload books and match",
@@ -527,7 +519,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     ],
     guideReaderTitle: "Reader tips",
     guideReaderLead:
-      "After the four steps, everyday reading happens in the reader: it opens on today's portion, with translation, audio, progress and notes along the way.",
+      "After these three steps, everyday reading happens in the reader: it opens on today's portion, with translation, audio, progress and notes along the way.",
     guideReaderTips: [
       {
         label: "Today's portion",
