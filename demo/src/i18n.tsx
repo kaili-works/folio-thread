@@ -47,6 +47,8 @@ export interface DemoCopy {
   ctaBrowse: string;
   features: { title: string; body: string }[];
   themesBody: string;
+  themesEmptyTitle: string;
+  themesEmptyBody: string;
   bookCount: (n: number) => string;
   budget: (n: number) => string;
   viewList: string;
@@ -242,6 +244,9 @@ const demoCopy: Record<Locale, DemoCopy> = {
       { title: "本地阅读", body: "体验版在浏览器里解析 EPUB，数据只留在本机。" },
     ],
     themesBody: "预置了三个不同领域的主题，先看版式与书单结构。",
+    themesEmptyTitle: "还没有主题",
+    themesEmptyBody:
+      "在上面写下想研究的主题，配置 AI Key 后点「创建并生成书单」；也可以先去「书单市集」复制一份预置书单。",
     bookCount: (n) => `${n} 本`,
     budget: (n) => `每日 ${n} 分钟`,
     viewList: "查看书单",
@@ -473,6 +478,9 @@ const demoCopy: Record<Locale, DemoCopy> = {
       { title: "Local reading", body: "The demo parses EPUB in your browser; data stays on this device." },
     ],
     themesBody: "Three preset themes from different fields, to show the layout and list structure.",
+    themesEmptyTitle: "No themes yet",
+    themesEmptyBody:
+      "Write a topic above and generate a list with your AI key, or copy a preset list from the Book-list market.",
     bookCount: (n) => (n === 1 ? "1 book" : `${n} books`),
     budget: (n) => `${n} min / day`,
     viewList: "View list",
@@ -708,9 +716,10 @@ function initialLocale(): Locale {
     const saved = localStorage.getItem(LOCALE_KEY);
     if (saved === "zh" || saved === "en") return saved;
   } catch {
-    // 隐私模式下读不到，退回浏览器语言
+    // 隐私模式下读不到，走下面的默认值
   }
-  return navigator.language.toLowerCase().startsWith("en") ? "en" : "zh";
+  // 默认英文（演示站面向国际访问者）；切换过语言则按上面的本地选择
+  return "en";
 }
 
 export function DemoI18nProvider({ children }: { children: React.ReactNode }) {

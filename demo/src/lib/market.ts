@@ -1,7 +1,6 @@
 import presets from "../data/presets.json";
 import {
   createThemeWithItems,
-  ensureSeeded,
   type ListItemRecord,
   type Localized,
   type ThemeRecord,
@@ -52,8 +51,6 @@ export function listMarket(): MarketEntry[] {
 }
 
 export async function cloneMarketTheme(entry: MarketEntry): Promise<string> {
-  // 先确保预置主题已播种，避免首次访问直接从市集复制时把预置数据挤掉
-  await ensureSeeded();
   const id = crypto.randomUUID();
   const theme: ThemeRecord = {
     id,

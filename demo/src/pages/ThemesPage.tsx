@@ -423,8 +423,8 @@ export default function ThemesPage() {
         <div className="page-loading">{t.loadingThemes}</div>
       ) : themes.length === 0 ? (
         <div className="theme-empty">
-          <span className="kicker">{d.createNameLabel}</span>
-          <p className="muted">{d.createHelp}</p>
+          <span className="kicker">{d.themesEmptyTitle}</span>
+          <p className="muted">{d.themesEmptyBody}</p>
         </div>
       ) : (
         <div className="themes">

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   BrowserRouter,
   Link,
@@ -28,12 +28,31 @@ function routerBasename(): string {
   return base !== "/" && base.endsWith("/") ? base.slice(0, -1) : base;
 }
 
+// 首次打开站点自动展示指南；关闭后不再自动弹出
+const GUIDE_SEEN_KEY = "ft_demo_guide_seen";
+
 function Shell() {
   const { locale, t, d, setLocale } = useDemoI18n();
   const { pathname } = useLocation();
   const [guideOpen, setGuideOpen] = useState(false);
   // 阅读器与正式版一样是全屏布局：不渲染顶栏与页脚
   const isReader = pathname.startsWith("/read/");
+
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = localStorage.getItem(GUIDE_SEEN_KEY) === "1";
+    } catch {
+      // 隐私模式读不到，仍按首次访问处理
+    }
+    if (seen || pathname.startsWith("/read/")) return;
+    setGuideOpen(true);
+    try {
+      localStorage.setItem(GUIDE_SEEN_KEY, "1");
+    } catch {
+      // 写入失败只影响下次是否自动弹出
+    }
+  }, [pathname]);
 
   return (
     <div className="demo-shell">

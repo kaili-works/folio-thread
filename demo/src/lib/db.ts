@@ -1,5 +1,4 @@
 import type { ParsedBook } from "@/lib/epub/parser";
-import presets from "../data/presets.json";
 
 // 体验版的本地存储：IndexedDB。
 // 刻意拆成两个库，避免给已有用户触发版本升级：
@@ -160,106 +159,17 @@ function write(
   );
 }
 
-/* ---------- 首次播种：把 presets.json 写进 themes / items ---------- */
-
-interface PresetBook {
-  id: string;
-  title: Localized;
-  author: Localized;
-  lang: string;
-  status: string;
-  planned_minutes: number;
-  reason: Localized;
-}
-
-interface PresetTheme {
-  id: string;
-  domain: string;
-  daily_budget_minutes: number;
-  status: string;
-  name: Localized;
-  description: Localized;
-  books: PresetBook[];
-}
-
-interface PresetFile {
-  themes: PresetTheme[];
-}
-
-const seedData = presets as unknown as PresetFile;
-
-let seedPromise: Promise<void> | null = null;
-
-async function doSeed(): Promise<void> {
-  const db = await contentDb();
-  const count = await new Promise<number>((resolve, reject) => {
-    const req = db.transaction(THEME_STORE, "readonly").objectStore(THEME_STORE).count();
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error("读取主题失败"));
-  });
-  if (count > 0) return;
-
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction([THEME_STORE, ITEM_STORE], "readwrite");
-    const themes = tx.objectStore(THEME_STORE);
-    const items = tx.objectStore(ITEM_STORE);
-
-    for (const theme of seedData.themes) {
-      const record: ThemeRecord = {
-        id: theme.id,
-        domain: theme.domain,
-        daily_budget_minutes: theme.daily_budget_minutes,
-        status: theme.status,
-        name: theme.name,
-        description: theme.description,
-      };
-      themes.put(record);
-      theme.books.forEach((book, index) => {
-        const item: ListItemRecord = {
-          id: `${theme.id}:${book.id}`,
-          theme_id: theme.id,
-          order_index: index,
-          title: book.title,
-          author: book.author,
-          reason: book.reason,
-          lang: book.lang,
-          status: book.status,
-          planned_minutes: book.planned_minutes,
-          document_id: null,
-        };
-        items.put(item);
-      });
-    }
-
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error("初始化主题失败"));
-  });
-}
-
-export function ensureSeeded(): Promise<void> {
-  if (!seedPromise) {
-    seedPromise = doSeed().catch((err) => {
-      seedPromise = null;
-      throw err;
-    });
-  }
-  return seedPromise;
-}
-
 /* ---------- 主题与清单项 ---------- */
 
 export async function listThemes(): Promise<ThemeRecord[]> {
-  await ensureSeeded();
   return read<ThemeRecord[]>(contentDb(), THEME_STORE, (s) => s.getAll());
 }
 
 export async function getTheme(id: string): Promise<ThemeRecord | undefined> {
-  await ensureSeeded();
   return read<ThemeRecord | undefined>(contentDb(), THEME_STORE, (s) => s.get(id));
 }
 
 export async function listItems(themeId: string): Promise<ListItemRecord[]> {
-  await ensureSeeded();
   const items = await read<ListItemRecord[]>(contentDb(), ITEM_STORE, (s) => s.getAll());
   return items
     .filter((item) => item.theme_id === themeId)
@@ -267,7 +177,6 @@ export async function listItems(themeId: string): Promise<ListItemRecord[]> {
 }
 
 export async function listAllItems(): Promise<ListItemRecord[]> {
-  await ensureSeeded();
   return read<ListItemRecord[]>(contentDb(), ITEM_STORE, (s) => s.getAll());
 }
 

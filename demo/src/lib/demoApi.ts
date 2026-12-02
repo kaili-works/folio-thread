@@ -75,20 +75,9 @@ function toItemRow(item: ListItemRecord, locale: Locale): ListItemRow {
   };
 }
 
-// 预置主题按 presets.json 的顺序排列：IndexedDB 的 getAll 按 id 字母序返回，
-// 会打乱首访的默认主题；用户新建的主题排在预置之后。
-const presetOrder = new Map(
-  (presets as { themes: { id: string }[] }).themes.map((theme, i) => [theme.id, i]),
-);
-
 export async function listThemes(locale: Locale): Promise<{ themes: ThemeRow[] }> {
   const [themes, items] = await Promise.all([dbListThemes(), listAllItems()]);
-  const sorted = [...themes].sort(
-    (a, b) =>
-      (presetOrder.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
-      (presetOrder.get(b.id) ?? Number.MAX_SAFE_INTEGER),
-  );
-  return { themes: sorted.map((theme) => toThemeRow(theme, items, locale)) };
+  return { themes: themes.map((theme) => toThemeRow(theme, items, locale)) };
 }
 
 export async function getTheme(
