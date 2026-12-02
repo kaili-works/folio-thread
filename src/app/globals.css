@@ -7580,9 +7580,10 @@ body:has(.auth-split) {
 
 .rt-hero {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 6px 16px;
   margin-top: 12px;
 }
 
@@ -8168,6 +8169,43 @@ body:has(.auth-split) {
   .lib-head .page-head-actions {
     width: auto;
     margin-left: auto;
+  }
+}
+
+/* 641–1023px：平板宽度下顶栏放不下「导航 + 图标组」，会造成横向溢出。
+   收紧间距、隐藏中文副标，让整行落在视口内。 */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .app-header-inner {
+    max-width: 100%;
+    padding: 10px 14px;
+    gap: 6px;
+  }
+
+  .app-logo {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .app-logo em {
+    display: none;
+  }
+
+  .app-nav-desktop {
+    gap: 2px;
+  }
+
+  .app-nav-desktop a {
+    padding: 6px 6px;
+    font-size: 13px;
+  }
+
+  .app-header-right {
+    gap: 6px;
+    margin-left: 4px;
+  }
+
+  .app-header-right .icon-only {
+    padding: 5px;
   }
 }
 
