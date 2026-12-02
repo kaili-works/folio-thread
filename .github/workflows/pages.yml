@@ -31,9 +31,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: demo/package-lock.json
+          cache-dependency-path: |
+            demo/package-lock.json
+            package-lock.json
 
-      - name: Install dependencies
+      - name: Install demo dependencies
+        run: npm ci
+
+      # demo 通过 @ 别名复用主线的 Icon / EPUB 解析器等模块，
+      # 这些模块的裸依赖（react、jszip、fast-xml-parser）要从根 node_modules 解析。
+      - name: Install shared modules' dependencies
+        working-directory: .
         run: npm ci
 
       - name: Build
