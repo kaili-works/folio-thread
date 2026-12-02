@@ -5,6 +5,9 @@
 /demo/node_modules
 /demo/dist
 
+# 本地书源，不入库
+/preset books/
+
 # next.js
 /.next/
 /out/
