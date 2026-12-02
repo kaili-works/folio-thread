@@ -16,6 +16,8 @@ It is built for those who want to systematically explore one or multiple unfamil
 
 A browser-only edition: no account, no server, no installation. Themes, books, notes and settings stay in your browser; AI features use your own DeepSeek / OpenAI key (kept in the current tab only). The landing guide explains the flow. Source lives on the [`demo-static`](https://github.com/kaili-works/folio-thread/tree/demo-static) branch.
 
+Unlike the self-hosted version below, the demo has no accounts or sync, no WeRead integration, and audio limited to the browser's built-in voice. It is a preview, not a hosted service — clearing site data erases everything. See the [demo README](https://github.com/kaili-works/folio-thread/blob/demo-static/demo/README.md) for a feature-by-feature comparison.
+
 ## Why this exists
 
 In the age of AI, we often need to learn across fields quickly. Existing reading tools already handle book recommendations, immersive reading, tracking, and review well. However, what is often missing is a cohesive tool that assembles these scattered pieces into a single workflow: plan as a guide → break work into tasks → read every day. 

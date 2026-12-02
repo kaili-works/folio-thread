@@ -16,6 +16,8 @@
 
 纯前端版本：无需账号、服务器或安装。主题、书籍、笔记和设置都保存在浏览器本地；AI 功能需要填入自己的 DeepSeek / OpenAI key（只存在当前标签页）。首次打开会显示操作指南。源码在 [`demo-static`](https://github.com/kaili-works/folio-thread/tree/demo-static) 分支。
 
+与下方需自部署的完整版相比，体验版没有账号与同步、不含微信读书，听书仅限浏览器内置语音；它是预览，不是在线服务，清除站点数据即全部丢失。逐项差异见[体验版 README](https://github.com/kaili-works/folio-thread/blob/demo-static/demo/README.md)。
+
 ## 为什么做这个
 
 在AI时代，我们经常需要进行跨领域的快速学习。常见阅读工具已经在「推荐书目」「沉浸式阅读体验」「记录」「监督」「复盘」等方面做的很好，但也许我们还需要一个工具把各种零散的功能拼装起来，在一个应用中完成“规划向导-拆解任务-每日阅读”的完整链条。
