@@ -280,11 +280,11 @@ const demoCopy: Record<Locale, DemoCopy> = {
       },
       {
         title: "上传书并匹配",
-        text: "根据清单里的书到「书库」上传 EPUB，系统会按书名自动匹配，无需手动绑定。",
+        text: "根据清单里的书到「书库」上传 EPUB，系统会按书名自动匹配；书名对不上时，也可以在清单里用「绑定本地书」手动选择。",
       },
       {
-        title: "生成今日阅读包，开始阅读",
-        text: "到「今日」生成今日份额，按每日预算读这一小份即可。",
+        title: "打开今日阅读包，开始阅读",
+        text: "打开「今日」会自动生成今日份额，按每日预算读这一小份即可。",
       },
     ],
     guideReaderTitle: "阅读器使用小贴士",
@@ -510,11 +510,11 @@ const demoCopy: Record<Locale, DemoCopy> = {
       },
       {
         title: "Upload books and match",
-        text: "Upload EPUBs to the Library; they are matched to your list by title automatically — no manual linking.",
+        text: "Upload EPUBs to the Library; they are matched to your list by title automatically. If a title doesn't match, use “Link a local book” on the list item to pick it manually.",
       },
       {
-        title: "Generate today's reading and start",
-        text: "Open Today, generate today's portion, and read that small share.",
+        title: "Open today's reading and start",
+        text: "Open Today — today's portion is generated automatically — and read that small share.",
       },
     ],
     guideReaderTitle: "Reader tips",
