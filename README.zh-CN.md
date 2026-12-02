@@ -6,7 +6,15 @@
 
 它适合那些想在一个或多个陌生领域系统性探索但不知从何下手的阅读者，AI 会根据你的需求定制由浅入深的书单，并根据你的时间预算把书拆成每天读得完的份额。
 
-> **这是一个自部署项目，没有官方托管版本。** 你需要准备自己的 Supabase 项目、语言大模型 key（如 DeepSeek）及微信读书 API Key（可选，没有也不影响使用），按下面的 Quick start 大约 5 分钟可以跑起来。
+> **这是一个自部署项目。** 你需要准备自己的 Supabase 项目、语言大模型 key（如 DeepSeek）及微信读书 API Key（可选，没有也不影响使用），按下面的 Quick start 大约 5 分钟可以跑起来。
+>
+> 只想先看看效果？可以直接打开[纯前端体验版](https://kaili-works.github.io/folio-thread/)：无需账号与服务器，数据只留在浏览器里。
+
+## 在线体验
+
+<https://kaili-works.github.io/folio-thread/>
+
+纯前端版本：无需账号、服务器或安装。主题、书籍、笔记和设置都保存在浏览器本地；AI 功能需要填入自己的 DeepSeek / OpenAI key（只存在当前标签页）。首次打开会显示操作指南。源码在 [`demo-static`](https://github.com/kaili-works/folio-thread/tree/demo-static) 分支。
 
 ## 为什么做这个
 

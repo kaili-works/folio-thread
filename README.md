@@ -6,7 +6,15 @@ English · [简体中文](README.zh-CN.md)
 
 It is built for those who want to systematically explore one or multiple unfamiliar domains but don't know where to start. The AI curates a progressive reading list based on your goals and breaks it down into digestible daily portions that fit your time budget.
 
-> **This is a self-hosted project with no official hosted version.** You need your own Supabase project, an LLM API key (DeepSeek or any OpenAI-compatible provider), and optionally a WeRead API key (not required for the app to function). The Quick Start below gets you running in about five minutes.
+> **This is a self-hosted project.** You need your own Supabase project, an LLM API key (DeepSeek or any OpenAI-compatible provider), and optionally a WeRead API key (not required for the app to function). The Quick Start below gets you running in about five minutes.
+>
+> Just want a quick look? Open the [browser-only demo](https://kaili-works.github.io/folio-thread/) — no account or server, data stays in your browser.
+
+## Live demo
+
+<https://kaili-works.github.io/folio-thread/>
+
+A browser-only edition: no account, no server, no installation. Themes, books, notes and settings stay in your browser; AI features use your own DeepSeek / OpenAI key (kept in the current tab only). The landing guide explains the flow. Source lives on the [`demo-static`](https://github.com/kaili-works/folio-thread/tree/demo-static) branch.
 
 ## Why this exists
 
