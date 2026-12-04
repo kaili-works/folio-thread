@@ -5,7 +5,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { getAiConfig } from "@/lib/config";
 import { findWeReadBook } from "@/lib/weread";
 import { getRequestLocale } from "@/lib/request-locale";
-import { outputLanguageRule, reasonRules } from "@/lib/ai-locale";
+import { bookSelectionRule, outputLanguageRule, reasonRules } from "@/lib/ai-locale";
 import type { Locale } from "@/i18n";
 import { errorResponse } from "@/lib/api-response";
 import { tApi } from "@/lib/api-messages";
@@ -47,6 +47,7 @@ async function callDeepSeek(
     '输出格式：{"books":[{"title":"书名","author":"作者","reason":"推荐理由"}]}',
     ...reasonRules(locale),
     outputLanguageRule(locale),
+    ...bookSelectionRule(locale),
   ]
     .filter(Boolean)
     .join("\n");

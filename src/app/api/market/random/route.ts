@@ -3,7 +3,7 @@ import { ApiError, requireUser } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { getAiConfig } from "@/lib/config";
 import { getRequestLocale } from "@/lib/request-locale";
-import { marketPrompt, outputLanguageRule } from "@/lib/ai-locale";
+import { bookSelectionRule, marketPrompt, outputLanguageRule } from "@/lib/ai-locale";
 import { errorResponse } from "@/lib/api-response";
 import { tApi } from "@/lib/api-messages";
 
@@ -62,6 +62,7 @@ export async function POST() {
     const userPrompt = [
       ...marketPrompt(locale, domain),
       outputLanguageRule(locale),
+      ...bookSelectionRule(locale),
     ].join("\n");
 
     const res = await fetch(url, {

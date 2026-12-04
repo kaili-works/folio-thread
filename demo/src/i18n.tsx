@@ -49,6 +49,52 @@ export interface DemoCopy {
   themesBody: string;
   themesEmptyTitle: string;
   themesEmptyBody: string;
+  emKindField: string;
+  emKindSkill: string;
+  emKindQuestion: string;
+  emKindHistory: string;
+  emKindResonance: string;
+  emKindGenre: string;
+  emKindCustom: string;
+  emOpenMap: string;
+  emRouteCount: (n: number) => string;
+  emTensionCount: (n: number) => string;
+  emTensionsLabel: string;
+  emRoutesLabel: string;
+  emAnswering: string;
+  emAudience: string;
+  emRouteBooks: string;
+  emSavePicked: (n: number) => string;
+  emSaving: string;
+  emChangeMap: string;
+  emPickHelp: string;
+  createStepTheme: string;
+  createStepPath: string;
+  createStepGenerate: string;
+  createNextPath: string;
+  createNextGenerate: string;
+  createBack: string;
+  createPathTitle: string;
+  createPathHint: (n: number) => string;
+  createPickedCount: (n: number) => string;
+  createBooksLabel: string;
+  createPickFirst: string;
+  extendKicker: string;
+  extendTitle: string;
+  extendBody: string;
+  extendAddPicked: (n: number) => string;
+  extendAdding: string;
+  extendSwap: string;
+  extendSwapping: string;
+  swapBook: string;
+  swappingBook: string;
+  createMapGenerated: (title: string) => string;
+  createMapGenerating: string;
+  createMapFailed: string;
+  createMapRetry: string;
+  createPathLabel: string;
+  createGenerateTitle: string;
+  createGenerate: string;
   bookCount: (n: number) => string;
   budget: (n: number) => string;
   viewList: string;
@@ -87,12 +133,6 @@ export interface DemoCopy {
   marketKicker: string;
   marketTitle: string;
   marketBody: string;
-  marketPreview: string;
-  marketBooks: (n: number) => string;
-  marketCopy: string;
-  marketSample: string;
-  marketListOnly: string;
-  marketNote: string;
   todayKicker: string;
   todayTitle: string;
   todayBody: string;
@@ -113,7 +153,6 @@ export interface DemoCopy {
   createDescLabel: string;
   createDescPlaceholder: string;
   createHelp: string;
-  create: string;
   myThemes: (n: number) => string;
   railMeta: (books: number, done: number, budget: number) => string;
   currentList: string;
@@ -183,7 +222,6 @@ export interface DemoCopy {
   replaceItem: string;
   genPoints: string;
   pointsPending: string;
-  aiWorking: string;
   aiNeedKey: string;
   aiError: string;
   translateChapter: string;
@@ -242,17 +280,64 @@ const demoCopy: Record<Locale, DemoCopy> = {
     heroKicker: "跨领域系统阅读",
     heroTitle: "一个主题，每天读一点。",
     heroBody:
-      "把想问的问题写成一个主题，得到一份由浅入深的书单；每天按预算读几章，进度与笔记留在同一个地方。",
-    ctaBrowse: "看看预置主题",
+      "把想问的问题写成一个主题，先得到一张阅读地图；从路线里挑书组成书单，每天按预算读几章，进度与笔记留在同一个地方。",
+    ctaBrowse: "新建主题",
     features: [
-      { title: "有序书单", body: "不是零散推荐，而是能按顺序读下去的一条路径。" },
+      { title: "先看地图，再定书单", body: "不是零散推荐，而是先给几条读法，再由你挑成一份能按顺序读的书单。" },
       { title: "今日份额", body: "按每日预算把书切成今天这一份，读完再重算。" },
       { title: "本地阅读", body: "体验版在浏览器里解析 EPUB，数据只留在本机。" },
     ],
-    themesBody: "预置了三个不同领域的主题，先看版式与书单结构。",
+    themesBody: "写下主题后会先生成阅读地图；从路线里挑书，再生成清单。",
     themesEmptyTitle: "还没有主题",
     themesEmptyBody:
-      "在上面写下想研究的主题，配置 AI Key 后点「创建并生成书单」；也可以先去「书单市集」复制一份预置书单。",
+      "在上面写下想研究的主题，系统会优先生成一张阅读地图；不适合六类模板时会自动定制，再从中挑书生成清单。也可以先去「灵感地图」看看示例。",
+    emKindField: "进入陌生领域",
+    emKindSkill: "学习技能或工具",
+    emKindQuestion: "回答具体问题",
+    emKindHistory: "回顾历史重要时刻",
+    emKindResonance: "探求情感共鸣和共同经验",
+    emKindGenre: "聚焦一个特定类型",
+    emKindCustom: "定制地图",
+    emOpenMap: "打开地图",
+    emRouteCount: (n) => `${n} 条路线`,
+    emTensionCount: (n) => `${n} 个研究问题`,
+    emTensionsLabel: "当前热点",
+    emRoutesLabel: "可走的路线",
+    emAnswering: "在回答什么",
+    emAudience: "适合谁",
+    emRouteBooks: "这条路线会读到的书",
+    emSavePicked: (n) => `用选中的 ${n} 本新建书单`,
+    emSaving: "创建中…",
+    emChangeMap: "返回灵感地图",
+    emPickHelp: "勾选想放进新书单的书；之后还可以从其他路线继续补充。",
+    createStepTheme: "新建主题",
+    createStepPath: "阅读地图",
+    createStepGenerate: "生成清单",
+    createNextPath: "下一步：生成阅读地图",
+    createNextGenerate: "下一步：生成清单",
+    createBack: "上一步",
+    createPathTitle: "为这个主题生成阅读地图",
+    createPathHint: (n) =>
+      `从 ${n} 条路线里挑想读的书，可以跨路线多选，生成清单后还可随时对书目进行调整，未选中书也可后续再加入。`,
+    createPickedCount: (n) => `已选 ${n} 本`,
+    createBooksLabel: "已选书籍",
+    createPickFirst: "请先从地图里挑选至少一本书。",
+    extendKicker: "继续延伸",
+    extendTitle: "还可以这样读",
+    extendBody: "每条路线里还可以挑几本加进清单；不要求按顺序。",
+    extendAddPicked: (n) => `把选中的 ${n} 本加入清单`,
+    extendAdding: "正在加入…",
+    extendSwap: "换新",
+    extendSwapping: "正在换新…",
+    swapBook: "换这本",
+    swappingBook: "正在换…",
+    createMapGenerated: (title) => `为「${title}」生成了一张阅读地图`,
+    createMapGenerating: "正在为这个主题生成阅读地图…",
+    createMapFailed: "阅读地图生成失败，可以重试。",
+    createMapRetry: "重新生成地图",
+    createPathLabel: "阅读地图",
+    createGenerateTitle: "确认后生成清单",
+    createGenerate: "生成清单",
     bookCount: (n) => `${n} 本`,
     budget: (n) => `每日 ${n} 分钟`,
     viewList: "查看书单",
@@ -263,14 +348,14 @@ const demoCopy: Record<Locale, DemoCopy> = {
     minutes: (n) => `约 ${n} 分钟`,
     reasonLabel: "推荐理由",
     footer: "体验版：数据只存在本机浏览器，清除站点数据或换设备都会丢失。",
-    presetNote: "当前为预置示例数据，用于验证版式。",
+    presetNote: "体验版包含示例阅读地图；所有数据只保存在本机浏览器。",
     navLibrary: "书库",
     navToday: "今日阅读",
     navStats: "统计",
     navNotes: "笔记",
-    navMarket: "书单市集",
+    navMarket: "灵感地图",
     navGuide: "指南",
-    tabMarket: "市集",
+    tabMarket: "灵感",
     tabNewTheme: "新建",
     tabToday: "今日",
     tabLibrary: "书库",
@@ -278,20 +363,24 @@ const demoCopy: Record<Locale, DemoCopy> = {
     guideKicker: "Guide · 操作指南",
     guideAria: "操作指南",
     guideClose: "关闭操作指南",
-    guideStartTitle: "三步开始今天的阅读",
+    guideStartTitle: "四步开始今天的阅读",
     guideStartLead:
-      "不用先建书单，也不用先读完全书。跟着顺序走一遍，就能形成每天固定的阅读节奏。",
+      "先建主题、看地图，再从路线里挑书；不用先想清楚整个书单，也不用先读完整本书。",
     guidePrev: "上一步",
     guideReaderTab: "阅读器功能 →",
     guideFinish: "知道了",
     guideSteps: [
       {
-        title: "创建主题并生成清单",
-        text: "在「主题与清单」填好主题名称和一句话描述，点「创建并生成书单」；配置 AI Key 后，模型会推荐 5–6 本并由浅入深排好。没有灵感时，也可以先去「书单市集」复制一份预置清单。",
+        title: "新建主题，生成阅读地图",
+        text: "在「主题与清单」填好主题名称和一句话描述，点「下一步」。系统会生成 3–4 条路线，每条路线回答一个问题，并给出 3 本书。",
+      },
+      {
+        title: "从路线里挑书，生成清单",
+        text: "路线下的标签说明它要覆盖什么；可以跨路线勾选想读的书，点「换这本」只替换单本。选好后点「生成清单」。没有方向时，先看「灵感地图」。",
       },
       {
         title: "上传书并匹配",
-        text: "根据清单里的书到「书库」上传 EPUB，系统会按书名自动匹配；书名对不上时，也可以在清单里用「绑定本地书」手动选择。",
+        text: "根据清单里的书到「书库」上传 EPUB，系统会同时用中文书名和原文书名自动匹配；对不上时，也可以在清单里用「绑定本地书」手动选择。",
       },
       {
         title: "打开今日阅读包，开始阅读",
@@ -319,15 +408,9 @@ const demoCopy: Record<Locale, DemoCopy> = {
         text: "点击正文段落即可写批注；笔记汇总在「笔记」页。",
       },
     ],
-    marketKicker: "书单市集",
-    marketTitle: "书单市集",
-    marketBody: "从预置书单开始：挑一个主题，直接复制到自己的清单。",
-    marketPreview: "展开书单",
-    marketBooks: (n) => `${n} 本`,
-    marketCopy: "复制到我的主题",
-    marketSample: "含样章",
-    marketListOnly: "仅书单",
-    marketNote: "标「仅书单」的主题不附带电子书，需要你自备 EPUB；「含样章」可在书库一键加载示例书。",
+    marketKicker: "灵感地图",
+    marketTitle: "阅读地图示例",
+    marketBody: "6 张示例地图：给每种阅读需求提供不同的路线。",
     todayKicker: "今日阅读包",
     todayTitle: "今天读这些",
     todayBody: "按每日预算从清单里切出今天这一份；勾掉一章，会自动补上下一章。",
@@ -347,8 +430,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     createNamePlaceholder: "例如：城市社会学",
     createDescLabel: "一句话描述",
     createDescPlaceholder: "例如：零基础入门，想理解城市如何运转",
-    createHelp: "写清主题后点「创建并生成书单」，AI 会给出 5–6 本由浅入深的书。",
-    create: "创建并生成书单",
+    createHelp: "写清主题，系统会生成一张阅读地图；从路线里挑想读的书，再生成清单。",
     myThemes: (n) => `我的主题 · ${n}`,
     railMeta: (books, done, budget) => `${books} 本 · 已导入 ${done} · 每日 ${budget} 分钟`,
     currentList: "当前清单",
@@ -359,7 +441,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     unitMinutes: "分钟",
     save: "保存",
     todayPackRule: "今日份额按每日预算从清单里切出，优先主题优先，搁置不参与。",
-    readingPath: "阅读路径",
+    readingPath: "阅读顺序",
     uploaded: "已导入",
     manage: "管理",
     manageClose: "收起",
@@ -420,7 +502,6 @@ const demoCopy: Record<Locale, DemoCopy> = {
     replaceItem: "换一本",
     genPoints: "生成知识点",
     pointsPending: "知识点待生成",
-    aiWorking: "生成中…",
     aiNeedKey: "需要先配置 AI Key",
     aiError: "AI 调用失败，请检查 key、网络或模型名",
     translateChapter: "翻译本章",
@@ -477,17 +558,66 @@ const demoCopy: Record<Locale, DemoCopy> = {
     heroKicker: "Systematic reading across fields",
     heroTitle: "One theme. A little reading every day.",
     heroBody:
-      "Turn a question into a theme and get an ordered reading list. Read a portion a day, and keep progress and notes in one place.",
-    ctaBrowse: "Browse preset themes",
+      "Turn a question into a theme and get a reading map; pick books from its routes into a list. Read a portion a day, and keep progress and notes in one place.",
+    ctaBrowse: "Create a theme",
     features: [
-      { title: "An ordered path", body: "Not scattered recommendations, but a sequence you can follow." },
+      { title: "Map first, then the list", body: "Not scattered recommendations: routes first, then a sequence you choose and can follow." },
       { title: "Today's portion", body: "Sized to your daily budget, recalculated as you finish." },
       { title: "Local reading", body: "The demo parses EPUB in your browser; data stays on this device." },
     ],
-    themesBody: "Three preset themes from different fields, to show the layout and list structure.",
+    themesBody: "Enter a theme to get a reading map; pick books from the routes, then generate the list.",
     themesEmptyTitle: "No themes yet",
     themesEmptyBody:
-      "Write a topic above and generate a list with your AI key, or copy a preset list from the Book-list market.",
+      "Enter a theme above and a reading map is generated first; if none of the six templates fits, a custom map is used. Then pick books from the routes to build the list. You can also browse the inspiration maps for examples.",
+    emKindField: "Entering an unfamiliar field",
+    emKindSkill: "Learning a skill or tool",
+    emKindQuestion: "Answering a specific question",
+    emKindHistory: "Revisiting a historical moment",
+    emKindResonance: "Seeking emotional resonance and shared experience",
+    emKindGenre: "Focusing on a specific genre",
+    emKindCustom: "Custom map",
+    emOpenMap: "Open map",
+    emRouteCount: (n) => (n === 1 ? "1 route" : `${n} routes`),
+    emTensionCount: (n) => (n === 1 ? "1 research question" : `${n} research questions`),
+    emTensionsLabel: "Current topics",
+    emRoutesLabel: "Routes you can take",
+    emAnswering: "What it answers",
+    emAudience: "Who it suits",
+    emRouteBooks: "Books on this route",
+    emSavePicked: (n) => `Create a list with ${n} selected ${n === 1 ? "book" : "books"}`,
+    emSaving: "Creating…",
+    emChangeMap: "Back to inspiration maps",
+    emPickHelp:
+      "Check the books you want in the new list; you can add more from other routes later.",
+    createStepTheme: "New theme",
+    createStepPath: "Reading map",
+    createStepGenerate: "Generate list",
+    createNextPath: "Next: generate a reading map",
+    createNextGenerate: "Next: generate the list",
+    createBack: "Back",
+    createPathTitle: "Generate a reading map for this theme",
+    createPathHint: (n) =>
+      `Pick books from the ${n} routes; you can mix routes. After the list is created you can still adjust it, and books you skip can be added later.`,
+    createPickedCount: (n) => `${n} ${n === 1 ? "book" : "books"} selected`,
+    createBooksLabel: "Selected books",
+    createPickFirst: "Pick at least one book from the map first.",
+    extendKicker: "Keep going",
+    extendTitle: "Other ways into this theme",
+    extendBody:
+      "You can pick a few books from each route and add them to the list; order does not matter.",
+    extendAddPicked: (n) => `Add ${n} selected ${n === 1 ? "book" : "books"}`,
+    extendAdding: "Adding…",
+    extendSwap: "Try other books",
+    extendSwapping: "Finding new books…",
+    swapBook: "Swap this book",
+    swappingBook: "Swapping…",
+    createMapGenerated: (title) => `Generated a reading map for “${title}”`,
+    createMapGenerating: "Generating a reading map for this theme…",
+    createMapFailed: "Could not generate the reading map. Try again.",
+    createMapRetry: "Generate the reading map again",
+    createPathLabel: "Reading map",
+    createGenerateTitle: "Confirm and generate",
+    createGenerate: "Generate the list",
     bookCount: (n) => (n === 1 ? "1 book" : `${n} books`),
     budget: (n) => `${n} min / day`,
     viewList: "View list",
@@ -498,14 +628,14 @@ const demoCopy: Record<Locale, DemoCopy> = {
     minutes: (n) => `${n} min`,
     reasonLabel: "Why this book",
     footer: "Demo: everything stays in this browser. Clearing site data or switching devices loses it.",
-    presetNote: "Preset sample data, shown to check the layout.",
+    presetNote: "A demo with sample reading maps; all data stays in this browser.",
     navLibrary: "Library",
     navToday: "Today",
     navStats: "Stats",
     navNotes: "Notes",
-    navMarket: "Book-list market",
+    navMarket: "Inspiration maps",
     navGuide: "Guide",
-    tabMarket: "Market",
+    tabMarket: "Inspire",
     tabNewTheme: "New",
     tabToday: "Today",
     tabLibrary: "Library",
@@ -513,20 +643,24 @@ const demoCopy: Record<Locale, DemoCopy> = {
     guideKicker: "Guide · How it works",
     guideAria: "Guide",
     guideClose: "Close guide",
-    guideStartTitle: "Three steps to start today's reading",
+    guideStartTitle: "Four steps to start today's reading",
     guideStartLead:
-      "You don't need a finished list or a finished book. Follow the sequence once and a daily reading rhythm forms.",
+      "Create a theme, look at the map, then pick books from its routes. You don't need a finished list before you begin.",
     guidePrev: "Back",
     guideReaderTab: "Reader features →",
     guideFinish: "Got it",
     guideSteps: [
       {
-        title: "Create a theme and generate a list",
-        text: "In Themes & lists, enter a name and a one-line description, then hit “Create and generate”. With an AI key, the model picks 5–6 books and orders them easiest first. Short on ideas? Copy a preset list from the Book-list market.",
+        title: "Create a theme and generate a reading map",
+        text: "In Themes & lists, enter a name and a one-line description, then choose “Next”. You get 3–4 routes; each answers one question with 3 books.",
+      },
+      {
+        title: "Pick books from the routes",
+        text: "The tags under a route show what it must cover. Mix books across routes, or use “Swap this book” to replace just one. Then choose “Generate the list”. Short on ideas? Browse the inspiration maps first.",
       },
       {
         title: "Upload books and match",
-        text: "Upload EPUBs to the Library; they are matched to your list by title automatically. If a title doesn't match, use “Link a local book” on the list item to pick it manually.",
+        text: "Upload EPUBs to the Library; they are matched using both the translated title and the original title. If a title doesn't match, use “Link a local book” on the list item.",
       },
       {
         title: "Open today's reading and start",
@@ -554,15 +688,9 @@ const demoCopy: Record<Locale, DemoCopy> = {
         text: "Click a paragraph to write a note; notes are collected on the Notes page.",
       },
     ],
-    marketKicker: "Book-list market",
-    marketTitle: "Book-list market",
-    marketBody: "Start from a preset list: pick a theme and copy it into your own lists.",
-    marketPreview: "Show the books",
-    marketBooks: (n) => (n === 1 ? "1 book" : `${n} books`),
-    marketCopy: "Copy to my themes",
-    marketSample: "Sample included",
-    marketListOnly: "List only",
-    marketNote: "Lists marked “List only” do not include ebooks; bring your own EPUB. “Sample included” can be loaded from the library in one click.",
+    marketKicker: "Inspiration maps",
+    marketTitle: "Reading map examples",
+    marketBody: "Six sample maps: a different route for each kind of reading need.",
     todayKicker: "Today's reading",
     todayTitle: "Today's portion",
     todayBody: "Sliced from your lists by the daily budget. Tick a chapter and the next one fills in.",
@@ -582,8 +710,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     createNamePlaceholder: "e.g. Urban sociology",
     createDescLabel: "One-line description",
     createDescPlaceholder: "e.g. From scratch: how cities actually work",
-    createHelp: "Describe the theme and tap “Create and generate”. The AI returns 5–6 books, easiest first.",
-    create: "Create and generate",
+    createHelp: "Describe the theme; a reading map is generated. Pick books from the routes, then generate the list.",
     myThemes: (n) => `My themes · ${n}`,
     railMeta: (books, done, budget) => `${books} books · ${done} linked · ${budget} min/day`,
     currentList: "Current list",
@@ -594,7 +721,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     unitMinutes: "min",
     save: "Save",
     todayPackRule: "Today's portion is sliced from your lists by the daily budget; priority themes first, shelved ones excluded.",
-    readingPath: "Reading path",
+    readingPath: "Reading order",
     uploaded: "Linked",
     manage: "Manage",
     manageClose: "Done",
@@ -655,7 +782,6 @@ const demoCopy: Record<Locale, DemoCopy> = {
     replaceItem: "Replace",
     genPoints: "Generate key ideas",
     pointsPending: "No key ideas yet",
-    aiWorking: "Generating…",
     aiNeedKey: "Add an AI key first",
     aiError: "AI call failed. Check the key, network or model name.",
     translateChapter: "Translate chapter",

@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/locale";
-import presets from "../data/presets.json";
+import type { EntryMap } from "./entryMap";
 import {
   getTheme as dbGetTheme,
   listAllItems,
@@ -10,7 +10,7 @@ import {
   type ThemeRecord,
 } from "./db";
 
-// 数据访问层的体验版实现：读 IndexedDB（首次由 presets.json 播种）。
+// 数据访问层的体验版实现：读 IndexedDB。
 // 返回值刻意与正式版 /api/* 的形状保持一致（主题是 snake_case 行、清单项单独一组），
 // 后续换实现时页面代码不需要改动。
 
@@ -23,6 +23,8 @@ export interface ThemeRow {
   status: string;
   book_count: number;
   done_count: number;
+  entry_map?: EntryMap;
+  entry_route_ids?: string[];
 }
 
 export interface ListItemRow {
@@ -55,6 +57,8 @@ function toThemeRow(theme: ThemeRecord, items: ListItemRecord[], locale: Locale)
     status: theme.status,
     book_count: own.length,
     done_count: own.filter((item) => item.document_id).length,
+    entry_map: theme.entry_map,
+    entry_route_ids: theme.entry_route_ids,
   };
 }
 
@@ -95,5 +99,3 @@ export async function getTheme(
     items: own.map((item) => toItemRow(item, locale)),
   };
 }
-
-export const presetNote = (presets as { note?: string }).note ?? "";

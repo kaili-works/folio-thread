@@ -1,4 +1,5 @@
 import type { ParsedBook } from "@/lib/epub/parser";
+import type { EntryMap } from "./entryMap";
 
 // 体验版的本地存储：IndexedDB。
 // 刻意拆成两个库，避免给已有用户触发版本升级：
@@ -29,6 +30,9 @@ export interface ThemeRecord {
   status: string;
   name: Localized;
   description: Localized;
+  // 如果主题来自阅读地图，保存地图快照与已经加入清单的路线，支持之后继续延伸
+  entry_map?: EntryMap;
+  entry_route_ids?: string[];
 }
 
 export interface ListItemRecord {

@@ -46,6 +46,8 @@ function Shell() {
       // 隐私模式读不到，仍按首次访问处理
     }
     if (seen || pathname.startsWith("/read/")) return;
+    // 首屏是主题与清单：等用户真正进入主题页后再自动出现指南
+    if (pathname === "/") return;
     setGuideOpen(true);
     try {
       localStorage.setItem(GUIDE_SEEN_KEY, "1");

@@ -6,8 +6,22 @@ import type { Locale } from "@/i18n";
 /** 输出语言约束，追加到各提示词末尾。 */
 export function outputLanguageRule(locale: Locale): string {
   return locale === "en"
-    ? "Output language: English. Keep book titles and author names in their original language."
-    : "输出语言：简体中文。书名、作者名保留原语言。";
+    ? "Output language: English, including book titles and author names. Use the commonly used English title or edition when one exists; otherwise keep the original title and add a short English gloss in parentheses. Never invent an English edition."
+    : "输出语言：简体中文，书名与作者名也跟随界面语言。书名优先用通行中文译名；没有通行译名时用简短中文直译，并在括号里保留原文书名，例如「思考，快与慢（Thinking, Fast and Slow）」。作者优先用通行中文译名，没有则保留原文拼写。不要编造中文版或译名。";
+}
+
+/** 选书范围：契合度优先，电子书可得性作为同等条件下的平手项。 */
+export function bookSelectionRule(locale: Locale): string[] {
+  if (locale === "en") {
+    return [
+      "Book selection: fit and quality come first; when quality is comparable, prefer titles with widely available English EPUB editions.",
+      "Do not recommend a book that exists only in Chinese unless it is essential to the theme and an English edition is available.",
+    ];
+  }
+  return [
+    "选书范围：先看书是否真的契合主题，电子书可得性只在同等质量下作为优先项——优先有稳定英文 EPUB 的经典或常用书。",
+    "中文原创书不必因为只有纸书或电子版不易获取就排除；如果它明显更契合主题（独特的中文语境、本地经验或案例，例如吉井忍《格外的活法》），可以正常推荐，并在理由里说明它的不可替代性。",
+  ];
 }
 
 /** 清单项推荐理由的写作要求（生成 / 重新生成 / 换一本共用）。 */
