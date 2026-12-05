@@ -290,7 +290,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     themesBody: "写下主题后会先生成阅读地图；从路线里挑书，再生成清单。",
     themesEmptyTitle: "还没有主题",
     themesEmptyBody:
-      "在上面写下想研究的主题，系统会优先生成一张阅读地图；不适合六类模板时会自动定制，再从中挑书生成清单。也可以先去「灵感地图」看看示例。",
+      "在上面写下想研究的主题，系统会优先生成一张阅读地图，再从中挑书生成清单。也可以先去「灵感地图」看看示例。",
     emKindField: "进入陌生领域",
     emKindSkill: "学习技能或工具",
     emKindQuestion: "回答具体问题",
@@ -568,7 +568,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     themesBody: "Enter a theme to get a reading map; pick books from the routes, then generate the list.",
     themesEmptyTitle: "No themes yet",
     themesEmptyBody:
-      "Enter a theme above and a reading map is generated first; if none of the six templates fits, a custom map is used. Then pick books from the routes to build the list. You can also browse the inspiration maps for examples.",
+      "Enter a theme above and a reading map is generated first. Then pick books from the routes to build the list. You can also browse the inspiration maps for examples.",
     emKindField: "Entering an unfamiliar field",
     emKindSkill: "Learning a skill or tool",
     emKindQuestion: "Answering a specific question",
