@@ -1,6 +1,6 @@
 -- 由 scripts/build-init-sql.mjs 自动生成，请勿手动编辑。
 -- 用法：在 Supabase Dashboard -> SQL Editor 中整段执行。
--- 源文件：0001_schema.sql, 0002_images.sql, 0003_semantic.sql, 0004_toc_depth.sql, 0005_reading_speed.sql, 0006_private_library.sql, 0007_theme_status.sql, 0008_theme_domain.sql, 0009_list_item_lang.sql, 0010_reading_daily.sql, 0011_themes_entry_map.sql, 0012_themes_entry_mode.sql
+-- 源文件：0001_schema.sql, 0002_images.sql, 0003_semantic.sql, 0004_toc_depth.sql, 0005_reading_speed.sql, 0006_private_library.sql, 0007_theme_status.sql, 0008_theme_domain.sql, 0009_list_item_lang.sql, 0010_reading_daily.sql, 0011_themes_entry_map.sql, 0012_themes_entry_mode.sql, 0013_theme_domain_keys.sql, 0014_ai_usage_daily.sql, 0015_ai_usage_quota_rpc.sql
 -- 重新生成：npm run db:init
 
 -- ============================================================
@@ -763,6 +763,7 @@ alter table public.themes
 -- ============================================================
 
 -- 主题领域：统计页按领域分篮子（在统计页点「AI 归类」后写入，可手动修改）
+-- 注意：0013 会把约束放宽为同时接受英文 key 和这里的中文标签。
 alter table public.themes
   add column if not exists domain text;
 
@@ -774,18 +775,6 @@ alter table public.themes
   check (
     domain is null
     or domain in (
-      -- 英文 key（当前写入格式）
-      'mind_growth',
-      'society_history',
-      'business_economics',
-      'philosophy_ideas',
-      'literature_writing',
-      'science_tech',
-      'health_living',
-      'arts_culture',
-      'biography_people',
-      'other',
-      -- 迁移前的中文标签（兼容历史数据）
       '心理与成长',
       '社会与历史',
       '经济与管理',
@@ -959,6 +948,46 @@ comment on column public.themes.entry_mode is
   '生成方式：map=阅读地图，minimal=极简书单';
 
 -- ============================================================
+-- 0013_theme_domain_keys.sql
+-- ============================================================
+
+-- 领域标签：AI 归类与前端统一使用英文 key（science_tech 等），
+-- 0008 的约束只允许历史中文标签，会导致新库归类写入失败。
+-- 这里放宽为同时接受英文 key 和迁移前的中文标签。
+alter table public.themes
+  drop constraint if exists themes_domain_check;
+
+alter table public.themes
+  add constraint themes_domain_check
+  check (
+    domain is null
+    or domain in (
+      -- 英文 key（当前写入格式）
+      'mind_growth',
+      'society_history',
+      'business_economics',
+      'philosophy_ideas',
+      'literature_writing',
+      'science_tech',
+      'health_living',
+      'arts_culture',
+      'biography_people',
+      'other',
+      -- 迁移前的中文标签（兼容历史数据）
+      '心理与成长',
+      '社会与历史',
+      '经济与管理',
+      '哲学与思想',
+      '文学与写作',
+      '科学与技术',
+      '健康与生活',
+      '艺术与文化',
+      '传记与人物',
+      '其他'
+    )
+  );
+
+-- ============================================================
 -- 0014_ai_usage_daily.sql
 -- ============================================================
 
@@ -981,3 +1010,58 @@ create policy "ai_usage_daily own" on public.ai_usage_daily
 comment on table public.ai_usage_daily is
   '每日 AI 调用次数：user_id + day 一条，用于实例级上限保护';
 
+-- ============================================================
+-- 0015_ai_usage_quota_rpc.sql
+-- ============================================================
+
+-- 原子扣减每日 AI 配额：并发下不会少扣，也不会超发。
+-- 旧的「select 读 count → upsert 写 count + 1」在并发时会读到同一个旧值。
+create or replace function public.consume_ai_quota(
+  p_user_id uuid,
+  p_day date,
+  p_limit int
+)
+returns table (allowed boolean, used int, "limit" int)
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  new_count int;
+begin
+  -- 未配置上限：直接放行，不写库（与原有行为一致）
+  if p_limit is null or p_limit <= 0 then
+    return query select true, 0, 0;
+    return;
+  end if;
+
+  -- 插入与自增在同一条语句完成，行锁由数据库保证
+  insert into public.ai_usage_daily as t (user_id, day, count)
+  values (p_user_id, p_day, 1)
+  on conflict (user_id, day) do update
+    set count = t.count + 1
+    where t.count < p_limit
+  returning t.count into new_count;
+
+  if new_count is null then
+    -- WHERE 不满足说明已到上限，回读当前计数
+    select t.count into new_count
+    from public.ai_usage_daily t
+    where t.user_id = p_user_id and t.day = p_day;
+    return query select false, coalesce(new_count, p_limit), p_limit;
+  end if;
+
+  return query select true, new_count, p_limit;
+end;
+$$;
+
+-- 只允许已登录用户与服务端角色调用；函数为 invoker，RLS 仍按 auth.uid() 生效。
+revoke all on function public.consume_ai_quota(uuid, date, int) from public;
+grant execute on function public.consume_ai_quota(uuid, date, int)
+  to authenticated, service_role;
+
+comment on function public.consume_ai_quota(uuid, date, int) is
+  '原子扣减每日 AI 用量；返回 allowed / used / limit';
+
+-- 让 PostgREST 立即感知新函数，避免重启或等待 schema cache 刷新
+notify pgrst, 'reload schema';

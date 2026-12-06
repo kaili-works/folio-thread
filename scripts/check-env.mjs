@@ -141,6 +141,34 @@ if (missingColumns.length > 0) {
   process.exit(1);
 }
 
+// 每日 AI 配额依赖 0015 的函数。p_limit=0 时函数在写库前直接返回，不会产生数据。
+const dailyLimit = Number(process.env.AI_DAILY_LIMIT_PER_USER ?? "0");
+const quotaEnabled = Number.isFinite(dailyLimit) && dailyLimit > 0;
+const { error: quotaError } = await supabase.rpc("consume_ai_quota", {
+  p_user_id: "00000000-0000-0000-0000-000000000000",
+  p_day: "1970-01-01",
+  p_limit: 0,
+});
+const quotaMissing =
+  quotaError &&
+  /could not find the function|does not exist|schema cache/i.test(
+    quotaError.message ?? "",
+  );
+
+if (quotaMissing) {
+  if (quotaEnabled) {
+    console.error("\n[check-env] 数据库缺少函数：");
+    console.error("  - consume_ai_quota（执行 database/0015_ai_usage_quota_rpc.sql）");
+    console.error(
+      "\n已配置 AI_DAILY_LIMIT_PER_USER，但配额函数缺失，每日上限不会生效。\n",
+    );
+    process.exit(1);
+  }
+  console.warn(
+    "[check-env] 数据库缺少函数 consume_ai_quota；当前未启用每日 AI 上限，可忽略。设置 AI_DAILY_LIMIT_PER_USER 前请执行 database/0015_ai_usage_quota_rpc.sql。",
+  );
+}
+
 console.log(
-  `[check-env] 环境变量、${TABLES.length} 张核心表与关键列检查通过。`,
+  `[check-env] 环境变量、${TABLES.length} 张核心表、关键列与配额函数检查通过。`,
 );
