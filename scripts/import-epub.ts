@@ -1,6 +1,6 @@
 import { readdir, readFile, mkdir, rename } from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { parseEpub } from "../src/lib/epub/parser";
@@ -20,17 +20,48 @@ try {
   // 没有 .env 就忽略，改用系统环境变量
 }
 
-async function main() {
-  const dir = process.argv[2];
-  const ownerId = process.argv[3] || process.env.IMPORT_OWNER_ID;
-  if (!dir) {
-    console.error("用法: npm run import -- <目录路径> <owner_user_id>");
-    console.error('例如: npm run import -- "D:\\books" 3f2a...');
-    console.error("owner_user_id 为书籍归属账号（Supabase Auth 用户 id）");
-    process.exit(1);
+type Params = { dir: string; ownerId: string; email: string };
+
+function parseArgs(argv: string[]): Params {
+  let dir = "";
+  let ownerId = process.env.IMPORT_OWNER_ID ?? "";
+  let email = "";
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--email" || arg === "-e") {
+      email = argv[i + 1] ?? "";
+      i += 1;
+    } else if (!dir) {
+      dir = arg;
+    } else if (!ownerId) {
+      ownerId = arg;
+    }
   }
-  if (!ownerId) {
-    console.error("缺少 owner_user_id：第二参数或环境变量 IMPORT_OWNER_ID");
+  return { dir, ownerId, email };
+}
+
+// 递归找 EPUB：跳过隐藏文件与归档目录 done/
+async function findEpubs(dir: string, out: string[] = []): Promise<string[]> {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith(".")) continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "done") continue;
+      await findEpubs(full, out);
+    } else if (entry.name.toLowerCase().endsWith(".epub")) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+async function main() {
+  const { dir, ownerId: ownerArg, email } = parseArgs(process.argv.slice(2));
+  if (!dir) {
+    console.error("用法:");
+    console.error("  npm run import -- <目录路径> <owner_user_id>");
+    console.error("  npm run import -- <目录路径> --email <账号邮箱>");
+    console.error('例如: npm run import -- "D:\\Books" --email you@example.com');
     process.exit(1);
   }
 
@@ -47,17 +78,49 @@ async function main() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const files = (await readdir(dir)).filter((f) =>
-    f.toLowerCase().endsWith(".epub"),
-  );
+  let ownerId = ownerArg;
+  if (!ownerId && email) {
+    // 按邮箱查账号：自助部署一般只有几个账号，分页查找足够
+    const target = email.trim().toLowerCase();
+    const perPage = 200;
+    for (let page = 1; page <= 50; page += 1) {
+      const { data, error } = await supabase.auth.admin.listUsers({
+        page,
+        perPage,
+      });
+      if (error) throw error;
+      const users = data?.users ?? [];
+      const hit = users.find(
+        (user) => (user.email ?? "").toLowerCase() === target,
+      );
+      if (hit) ownerId = hit.id;
+      if (ownerId || users.length < perPage) break;
+    }
+    if (!ownerId) {
+      console.error(`找不到邮箱对应的账号：${email}`);
+      process.exit(1);
+    }
+    console.log(`账号 ${email} → ${ownerId}`);
+  }
+  if (!ownerId) {
+    console.error("缺少 owner：请传 user id、--email，或设置 IMPORT_OWNER_ID");
+    process.exit(1);
+  }
+
+  const files = await findEpubs(dir);
+  if (files.length === 0) {
+    console.log(`${dir} 下没有找到 EPUB（已跳过 done/ 与隐藏文件）`);
+    return;
+  }
   console.log(`找到 ${files.length} 本 EPUB\n`);
 
   let ok = 0;
   let fail = 0;
   let dup = 0;
 
-  for (const file of files) {
-    const filePath = join(dir, file);
+  for (let index = 0; index < files.length; index += 1) {
+    const filePath = files[index];
+    const rel = relative(dir, filePath);
     try {
       const buffer = await readFile(filePath);
       const fileHash = createHash("sha256").update(buffer).digest("hex");
@@ -71,8 +134,8 @@ async function main() {
         .limit(1)
         .maybeSingle();
       if (existing) {
-        dup++;
-        console.log(`⏭️ ${file} 已存在，跳过`);
+        dup += 1;
+        console.log(`⏭️ [${index + 1}/${files.length}] ${rel} 已存在，跳过`);
         continue;
       }
 
@@ -162,18 +225,18 @@ async function main() {
         if (pErr) throw pErr;
       }
 
-      // 归档：成功后移入 done/ 子目录，避免下次重复扫描
-      const doneDir = join(dir, "done");
-      await mkdir(doneDir, { recursive: true });
-      await rename(filePath, join(doneDir, file));
+      // 归档：保留相对路径移入 done/，避免不同子目录的同名文件互相覆盖
+      const dest = join(dir, "done", rel);
+      await mkdir(dirname(dest), { recursive: true });
+      await rename(filePath, dest);
 
-      ok++;
+      ok += 1;
       console.log(
-        `✅ ${file} → 《${book.title}》 ${book.chapter_count} 章 / ${book.paragraph_count} 段`,
+        `✅ [${index + 1}/${files.length}] ${rel} → 《${book.title}》 ${book.chapter_count} 章 / ${book.paragraph_count} 段`,
       );
     } catch (e: any) {
-      fail++;
-      console.error(`❌ ${file} 失败: ${e?.message ?? e}`);
+      fail += 1;
+      console.error(`❌ [${index + 1}/${files.length}] ${rel} 失败: ${e?.message ?? e}`);
     }
   }
 
