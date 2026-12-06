@@ -37,25 +37,29 @@ export async function consumeAiQuota(
   const limit = await getAiDailyLimit();
   if (!limit) return { allowed: true, used: 0, limit: 0 };
 
-  const day = todayKey();
   const { data, error } = await supabase
-    .from("ai_usage_daily")
-    .select("count")
-    .eq("user_id", userId)
-    .eq("day", day)
-    .maybeSingle();
-  // 表未迁移时不阻断正常功能
-  if (error) return { allowed: true, used: 0, limit };
+    .rpc("consume_ai_quota", {
+      p_user_id: userId,
+      p_day: todayKey(),
+      p_limit: limit,
+    })
+    .single<{ allowed: boolean; used: number; limit: number }>();
 
-  const used = data?.count ?? 0;
-  if (used >= limit) return { allowed: false, used, limit };
-
-  const { error: writeError } = await supabase
-    .from("ai_usage_daily")
-    .upsert(
-      { user_id: userId, day, count: used + 1 },
-      { onConflict: "user_id,day" },
+  // 0015 迁移未执行时函数不存在：与「表未迁移」一致放行，但不退回旧的读后写逻辑。
+  if (error || !data) {
+    const missingSchema =
+      error?.code === "42883" ||
+      error?.code === "PGRST202" ||
+      /could not find the function|does not exist|schema cache/i.test(
+        error?.message ?? "",
+      );
+    console.warn(
+      missingSchema
+        ? "[ai-quota] 缺少 consume_ai_quota 函数，本次未限制配额；请执行 database/0015_ai_usage_quota_rpc.sql"
+        : `[ai-quota] 配额扣减失败，本次未限制配额：${error?.code ?? "no_data"}`,
     );
-  if (writeError) return { allowed: true, used, limit };
-  return { allowed: true, used: used + 1, limit };
+    return { allowed: true, used: 0, limit };
+  }
+
+  return { allowed: data.allowed, used: data.used, limit: data.limit };
 }
