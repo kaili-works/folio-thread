@@ -6,6 +6,7 @@ import { consumeAiQuota } from "@/lib/ai-quota";
 import { getRequestLocale } from "@/lib/request-locale";
 import { errorResponse } from "@/lib/api-response";
 import { tApi } from "@/lib/api-messages";
+import { withRequestLog } from "@/lib/observability";
 import { getMapAiSettings } from "@/lib/reading-map/chat";
 import {
   collectExtras,
@@ -16,7 +17,9 @@ import {
 type Context = { params: Promise<{ id: string }> };
 
 // 第一步：只生成路线骨架并保存到 themes.entry_map，不选书。
-export async function POST(_request: Request, { params }: Context) {
+export const POST = withRequestLog<Context>(
+  "theme-map",
+  async (_request, { params }) => {
   const { id } = await params;
   const supabase = await createServerSupabase();
   try {
@@ -82,4 +85,5 @@ export async function POST(_request: Request, { params }: Context) {
   } catch (e) {
     return errorResponse(e);
   }
-}
+  },
+);

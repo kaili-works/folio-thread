@@ -1,4 +1,5 @@
 import { createServerSupabase, createAdminSupabase } from "./supabase/server";
+import { setLogUser } from "./observability";
 
 export class ApiError extends Error {
   status: number;
@@ -16,6 +17,7 @@ export async function requireUser() {
     error,
   } = await supabase.auth.getUser();
   if (error || !user) throw new ApiError(401, "未登录");
+  setLogUser(user.id);
   return user;
 }
 

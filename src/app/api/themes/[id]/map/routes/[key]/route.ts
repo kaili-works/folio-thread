@@ -5,6 +5,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { getRequestLocale } from "@/lib/request-locale";
 import { errorResponse } from "@/lib/api-response";
 import { tApi } from "@/lib/api-messages";
+import { withRequestLog } from "@/lib/observability";
 import type { Locale } from "@/i18n";
 import { getMapAiSettings } from "@/lib/reading-map/chat";
 import {
@@ -17,7 +18,9 @@ import {
 type Context = { params: Promise<{ id: string; key: string }> };
 
 // 第二步：给一条路线选 2–3 本书，核对后写回快照。
-export async function POST(_request: Request, { params }: Context) {
+export const POST = withRequestLog<Context>(
+  "theme-map-route",
+  async (_request, { params }) => {
   const { id, key } = await params;
   const supabase = await createServerSupabase();
   try {
@@ -91,4 +94,5 @@ export async function POST(_request: Request, { params }: Context) {
   } catch (e) {
     return errorResponse(e);
   }
-}
+  },
+);

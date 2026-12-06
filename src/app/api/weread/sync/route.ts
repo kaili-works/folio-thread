@@ -4,6 +4,7 @@ import { ApiError, requireUser } from "@/lib/auth";
 import { getWeReadProgress, wereadTodayPct } from "@/lib/weread";
 import type { WeReadProgress } from "@/lib/weread";
 import { errorResponse } from "@/lib/api-response";
+import { withRequestLog } from "@/lib/observability";
 
 const SYNC_INTERVAL_MS = 10 * 60 * 1000;
 // 今日包回到前台时允许更强制的刷新，但仍限制一分钟一次，避免频繁打网关
@@ -18,7 +19,7 @@ function today() {
 }
 
 // 同步清单里微信读书书籍的进度：满 100% 自动标记读完
-export async function POST(request: Request) {
+export const POST = withRequestLog("weread-sync", async (request: Request) => {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -165,4 +166,4 @@ export async function POST(request: Request) {
   } catch (e) {
     return errorResponse(e);
   }
-}
+});
