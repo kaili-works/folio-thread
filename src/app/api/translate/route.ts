@@ -14,6 +14,7 @@ import {
 import { getRequestLocale } from "@/lib/request-locale";
 import { errorResponse } from "@/lib/api-response";
 import { tApi } from "@/lib/api-messages";
+import { withRequestLog } from "@/lib/observability";
 
 const CONCURRENCY = 5;
 // 单次请求的段落上限：避免一个请求被放大成上千次上游调用
@@ -25,7 +26,7 @@ const failedUntil = new Map<string, number>();
 
 // 翻译一组段落（按 paragraph_id）。命中缓存直接复用，缺失的并发翻译并写缓存。
 // v2 私有书库：段落必须属于当前用户自己的书，否则拒绝。
-export async function POST(request: Request) {
+export const POST = withRequestLog("translate", async (request: Request) => {
   const admin = createAdminSupabase();
   try {
     const user = await requireUser();
@@ -207,4 +208,4 @@ export async function POST(request: Request) {
   } catch (e) {
     return errorResponse(e);
   }
-}
+});

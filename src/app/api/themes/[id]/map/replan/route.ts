@@ -6,6 +6,7 @@ import { consumeAiQuota } from "@/lib/ai-quota";
 import { getRequestLocale } from "@/lib/request-locale";
 import { errorResponse } from "@/lib/api-response";
 import { tApi } from "@/lib/api-messages";
+import { withRequestLog } from "@/lib/observability";
 import type { Locale } from "@/i18n";
 import { getMapAiSettings } from "@/lib/reading-map/chat";
 import {
@@ -17,7 +18,9 @@ import {
 type Context = { params: Promise<{ id: string }> };
 
 // 二轮定制重规划：第一轮多条路线不足 3 本时，用已选书做种子重设 3 条定制路线。
-export async function POST(_request: Request, { params }: Context) {
+export const POST = withRequestLog<Context>(
+  "theme-map-replan",
+  async (_request, { params }) => {
   const { id } = await params;
   const supabase = await createServerSupabase();
   try {
@@ -77,4 +80,5 @@ export async function POST(_request: Request, { params }: Context) {
   } catch (e) {
     return errorResponse(e);
   }
-}
+  },
+);

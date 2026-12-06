@@ -12,6 +12,7 @@ import {
 } from "@/lib/domains";
 import { errorResponse } from "@/lib/api-response";
 import { tApi } from "@/lib/api-messages";
+import { withRequestLog } from "@/lib/observability";
 import { getRequestLocale } from "@/lib/request-locale";
 
 type Pending = {
@@ -76,7 +77,7 @@ async function callDeepSeek(themes: Pending[]) {
     );
 }
 
-export async function POST() {
+export const POST = withRequestLog("themes-classify", async () => {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -185,4 +186,4 @@ export async function POST() {
   } catch (e) {
     return errorResponse(e);
   }
-}
+});
