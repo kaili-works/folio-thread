@@ -5,8 +5,8 @@ export type Localized = { zh: string; en: string };
 // 具体主题只替换 question / audience / books。
 // 示例地图和 AI 现生成的地图都套用同一套模板，路线才具备可迁移性。
 //
-// mustCover：这条路线必须覆盖的概念（书单要为它们服务，避免跑题）。
-// slots：这条路线需要的三种书型，模型只能按书位填书，不能拿三本同质畅销书凑数。
+// mustCover：这条路线最多 2 条具体覆盖点，只作参考，不是硬性清单。
+// slots：这条路线需要的书型，只作软提示，不要求一一填满。
 
 export const MAP_TEMPLATE_KINDS = [
   "field",
@@ -120,10 +120,10 @@ export const MAP_TEMPLATES: Record<MapTemplateKind, MapTemplate> = {
     routes: [
       {
         key: "first-run",
-        label: { zh: "先做出一次", en: "Make one attempt" },
+        label: { zh: "跑通流程", en: "Run the full flow" },
         brief: {
-          zh: "用最小成本做出一次结果，知道它能做什么？",
-          en: "Make one result happen at minimum cost, so you know what it can do.",
+          zh: "用最小成本走完一次完整流程，知道每一步在做什么？",
+          en: "Walk the full flow once at minimum cost, so you know what each step does.",
         },
         mustCover: [
           { zh: "最小可完成的成果", en: "A smallest possible result" },
@@ -138,10 +138,10 @@ export const MAP_TEMPLATES: Record<MapTemplateKind, MapTemplate> = {
       },
       {
         key: "fundamentals",
-        label: { zh: "基本功", en: "Fundamentals" },
+        label: { zh: "基本功与小技巧", en: "Fundamentals and tips" },
         brief: {
-          zh: "这个技能或工具的核心概念和基本动作是什么？",
-          en: "What are the core concepts and basic moves of this skill or tool?",
+          zh: "这个技能或工具的核心概念、基本动作和常用小技巧是什么？",
+          en: "What are the core concepts, basic moves and handy tips of this skill or tool?",
         },
         mustCover: [
           { zh: "核心概念", en: "The core concepts" },
@@ -156,20 +156,20 @@ export const MAP_TEMPLATES: Record<MapTemplateKind, MapTemplate> = {
       },
       {
         key: "practice",
-        label: { zh: "练习与反馈", en: "Practice and feedback" },
+        label: { zh: "案例借鉴", en: "Case studies" },
         brief: {
-          zh: "哪些练习、项目和反馈能把动作练熟？",
-          en: "Which exercises, projects and feedback make the moves stick?",
+          zh: "哪些真实案例能让你看到别人怎么判断、怎么做？",
+          en: "Which real cases show how others judge and act?",
         },
         mustCover: [
-          { zh: "分等级的练习", en: "Exercises that scale in difficulty" },
-          { zh: "获得反馈的方法", en: "Ways to get feedback" },
-          { zh: "从练习到作品", en: "From drills to finished work" },
+          { zh: "完整案例的过程", en: "The full arc of a case" },
+          { zh: "案例里的判断与取舍", en: "The judgments and trade-offs inside it" },
+          { zh: "迁移到自己场景的方法", en: "How to transfer it to your own case" },
         ],
         slots: [
-          { zh: "练习册", en: "A workbook" },
-          { zh: "项目集", en: "A project collection" },
-          { zh: "复盘方法", en: "A review method" },
+          { zh: "案例集", en: "A case collection" },
+          { zh: "项目复盘", en: "A project review" },
+          { zh: "行业实录", en: "Practitioner accounts" },
         ],
       },
       {
@@ -217,21 +217,24 @@ export const MAP_TEMPLATES: Record<MapTemplateKind, MapTemplate> = {
       },
       {
         key: "answers",
-        label: { zh: "不同解答", en: "Different answers" },
+        label: { zh: "他人的经验", en: "Others' experience" },
         brief: {
-          zh: "今天有哪几种有代表性的回答？",
-          en: "Which answers are representative today?",
+          zh: "不同人如何回答或经历这个问题？",
+          en: "How do different people answer or live through this question?",
         },
         mustCover: [
-          { zh: "几种代表性立场", en: "The representative positions" },
-          { zh: "每种立场的论证方式", en: "How each position argues" },
-          { zh: "各自代表人物", en: "Who represents each position" },
+          { zh: "不同人的真实经历", en: "First-hand experiences from different people" },
+          { zh: "他们如何回答这个问题", en: "How they answer this question" },
         ],
         slots: [
-          { zh: "立场代表作", en: "A key book for one position" },
-          { zh: "另一种立场代表作", en: "A key book for another position" },
-          { zh: "立场对照综述", en: "A comparative review" },
+          { zh: "口述或自述", en: "Oral history or a first-person account" },
+          { zh: "案例 / 群像", en: "A case or a group portrait" },
+          { zh: "经验对照", en: "A comparison of experiences" },
         ],
+        avoid: {
+          zh: "不要只列抽象立场或代表人物，要有具体经历",
+          en: "No abstract positions or lists of figures; concrete experience is required",
+        },
       },
       {
         key: "limits",
@@ -253,7 +256,7 @@ export const MAP_TEMPLATES: Record<MapTemplateKind, MapTemplate> = {
       },
       {
         key: "advice",
-        label: { zh: "建议", en: "Recommendations" },
+        label: { zh: "立足当下", en: "Start from where you are" },
         brief: {
           zh: "结合你的处境，可以怎么判断和行动？",
           en: "Given your situation, how should you judge and act?",
@@ -314,39 +317,47 @@ export const MAP_TEMPLATES: Record<MapTemplateKind, MapTemplate> = {
       },
       {
         key: "aftermath",
-        label: { zh: "后果与解释", en: "Aftermath and interpretations" },
+        label: { zh: "群体视角", en: "Group perspectives" },
         brief: {
-          zh: "它改变了什么？不同历史学家怎么解释？",
-          en: "What did it change, and how do historians explain it differently?",
+          zh: "同一事件对不同人意味着什么？谁被卷入、谁被排除？",
+          en: "What did the event mean for different people? Who was drawn in, and who was left out?",
         },
         mustCover: [
-          { zh: "直接后果", en: "The immediate consequences" },
-          { zh: "长期影响", en: "The long-term impact" },
-          { zh: "不同解释框架", en: "Competing explanatory frames" },
+          { zh: "不同群体的处境", en: "The situation of different groups" },
+          { zh: "同一事件的不同体验", en: "Different experiences of the same event" },
+          { zh: "权力与差异", en: "Power and difference" },
         ],
         slots: [
-          { zh: "后果研究", en: "A study of consequences" },
-          { zh: "史学争论", en: "A historiographical debate" },
-          { zh: "比较研究", en: "A comparative study" },
+          { zh: "社会史 / 日常生活史", en: "Social or everyday history" },
+          { zh: "口述史 / 回忆录", en: "Oral history or memoir" },
+          { zh: "边缘群体研究", en: "A study of marginalized groups" },
         ],
+        avoid: {
+          zh: "不要只写精英政治史，也不要重复事件经过",
+          en: "No elite political history only, and do not retell the event itself",
+        },
       },
       {
         key: "memory",
-        label: { zh: "记忆与对照", en: "Memory and comparison" },
+        label: { zh: "关联延伸", en: "Connections and comparisons" },
         brief: {
-          zh: "今天怎么记忆和使用这段历史？和别的时刻怎么对照？",
-          en: "How is this history remembered and used today, and how does it compare with other moments?",
+          zh: "它和哪些事件、结构或后续变化相连？",
+          en: "What events, structures or later changes is it connected to?",
         },
         mustCover: [
-          { zh: "今天如何记忆这段历史", en: "How it is remembered today" },
-          { zh: "与其它时刻的对照", en: "How it compares with other moments" },
-          { zh: "记忆背后的立场", en: "The politics behind the memory" },
+          { zh: "与前后事件的联系", en: "Links to earlier and later events" },
+          { zh: "更大的结构或长期影响", en: "Larger structures or long-term impact" },
+          { zh: "可比较的案例", en: "Comparable cases" },
         ],
         slots: [
-          { zh: "记忆研究", en: "A study of memory" },
-          { zh: "对照案例", en: "A comparative case" },
-          { zh: "公共叙事", en: "A public narrative" },
+          { zh: "关联史 / 全球史", en: "Connected or global history" },
+          { zh: "比较研究", en: "A comparative study" },
+          { zh: "长时段分析", en: "A long-durée analysis" },
         ],
+        avoid: {
+          zh: "不要只收本事件的通史",
+          en: "No general histories of the event itself",
+        },
       },
     ],
   },

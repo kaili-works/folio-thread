@@ -1,6 +1,6 @@
 -- 由 scripts/build-init-sql.mjs 自动生成，请勿手动编辑。
 -- 用法：在 Supabase Dashboard -> SQL Editor 中整段执行。
--- 源文件：0001_schema.sql, 0002_images.sql, 0003_semantic.sql, 0004_toc_depth.sql, 0005_reading_speed.sql, 0006_private_library.sql, 0007_theme_status.sql, 0008_theme_domain.sql, 0009_list_item_lang.sql, 0010_reading_daily.sql
+-- 源文件：0001_schema.sql, 0002_images.sql, 0003_semantic.sql, 0004_toc_depth.sql, 0005_reading_speed.sql, 0006_private_library.sql, 0007_theme_status.sql, 0008_theme_domain.sql, 0009_list_item_lang.sql, 0010_reading_daily.sql, 0011_themes_entry_map.sql, 0012_themes_entry_mode.sql
 -- 重新生成：npm run db:init
 
 -- ============================================================
@@ -762,7 +762,7 @@ alter table public.themes
 -- 0008_theme_domain.sql
 -- ============================================================
 
--- 主题领域：统计页按领域分篮子（AI 自动归类，可手动修改）
+-- 主题领域：统计页按领域分篮子（在统计页点「AI 归类」后写入，可手动修改）
 alter table public.themes
   add column if not exists domain text;
 
@@ -774,6 +774,18 @@ alter table public.themes
   check (
     domain is null
     or domain in (
+      -- 英文 key（当前写入格式）
+      'mind_growth',
+      'society_history',
+      'business_economics',
+      'philosophy_ideas',
+      'literature_writing',
+      'science_tech',
+      'health_living',
+      'arts_culture',
+      'biography_people',
+      'other',
+      -- 迁移前的中文标签（兼容历史数据）
       '心理与成长',
       '社会与历史',
       '经济与管理',
@@ -886,3 +898,86 @@ $$;
 -- 2. 删除书籍会级联删除该书的时长记录；账号删除同样级联清理。
 -- 3. 不建阅读事件表（逐条会话明细），日聚合够统计页使用。
 -- ================================================================
+
+-- ============================================================
+-- 0011_themes_entry_map.sql
+-- ============================================================
+
+-- ================================================================
+-- 每日研读 · 数据库迁移 0011
+-- themes.entry_map：阅读地图快照（先出路线骨架，再按路线补书）
+--   1. entry_map 存单语言 JSON，结构见 src/lib/reading-map/map.ts 的 GeneratedEntryMap
+--   2. map_lang 记录快照的生成语言；界面切语言后需要重新生成地图
+--   3. entry_route_ids 记录已经选完书的路线 key，便于页面恢复进度
+-- 目标环境：Supabase（PostgreSQL 15+）
+-- 执行顺序：0001 → … → 0010 → 0011
+-- ================================================================
+
+alter table public.themes
+  add column if not exists entry_map jsonb,
+  add column if not exists entry_route_ids text[],
+  add column if not exists map_lang text;
+
+alter table public.themes
+  drop constraint if exists themes_map_lang_check;
+
+alter table public.themes
+  add constraint themes_map_lang_check
+  check (map_lang is null or map_lang in ('zh', 'en'));
+
+comment on column public.themes.entry_map is
+  '阅读地图快照（单语言）：kind / kicker / overview / hotQuestions / routes[].books';
+comment on column public.themes.entry_route_ids is
+  '已选完书的路线 key，用于页面恢复进度';
+comment on column public.themes.map_lang is
+  '阅读地图的生成语言：zh / en';
+
+-- ============================================================
+-- 0012_themes_entry_mode.sql
+-- ============================================================
+
+-- ================================================================
+-- 每日研读 · 数据库迁移 0012
+-- themes.entry_mode：主题的生成方式
+--   map     = 阅读地图模式：先生成路线与书目，再挑书落清单
+--   minimal = 极简模式：跳过地图，直接推荐一份书单
+-- 存量主题默认 minimal，保持原有界面；新建主题由前端显式传入。
+-- 执行顺序：0001 → … → 0011 → 0012
+-- ================================================================
+
+alter table public.themes
+  add column if not exists entry_mode text not null default 'minimal';
+
+alter table public.themes
+  drop constraint if exists themes_entry_mode_check;
+
+alter table public.themes
+  add constraint themes_entry_mode_check
+  check (entry_mode in ('map', 'minimal'));
+
+comment on column public.themes.entry_mode is
+  '生成方式：map=阅读地图，minimal=极简书单';
+
+-- ============================================================
+-- 0014_ai_usage_daily.sql
+-- ============================================================
+
+-- AI 每日用量：按用户 + 日期计数，配合 AI_DAILY_LIMIT_PER_USER 保护实例 key
+create table if not exists public.ai_usage_daily (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  day date not null,
+  count int not null default 0 check (count >= 0),
+  primary key (user_id, day)
+);
+
+alter table public.ai_usage_daily enable row level security;
+
+drop policy if exists "ai_usage_daily own" on public.ai_usage_daily;
+create policy "ai_usage_daily own" on public.ai_usage_daily
+  for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+comment on table public.ai_usage_daily is
+  '每日 AI 调用次数：user_id + day 一条，用于实例级上限保护';
+

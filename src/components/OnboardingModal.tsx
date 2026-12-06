@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n";
 
-const KEY = "dr_onboarding_v4";
+const KEY = "dr_onboarding_v5";
 const LAST = 2;
 
 // 与登录页左侧同源的叶脉线稿：墨绿底 + 浅绿细线，仅用于装点三屏

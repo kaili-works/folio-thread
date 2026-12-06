@@ -41,6 +41,13 @@ export async function PATCH(req: Request, { params }: Context) {
         updates.domain = domain;
       }
     }
+    if (body.entry_mode !== undefined) {
+      const entryMode = String(body.entry_mode);
+      if (!["map", "minimal"].includes(entryMode)) {
+        throw new ApiError(400, "无效的生成方式");
+      }
+      updates.entry_mode = entryMode;
+    }
 
     if (Object.keys(updates).length === 0) {
       throw new ApiError(400, "没有可更新的字段");

@@ -19,12 +19,16 @@ function normalize(value: string) {
     .toLowerCase();
 }
 
+type GatewayResult =
+  | { ok: true; data: any }
+  | { ok: false; reason: "disabled" | "error" };
+
 async function callGateway(
   apiName: string,
   params: Record<string, unknown>,
-): Promise<any | null> {
+): Promise<GatewayResult> {
   const key = await getWeReadKey();
-  if (!key) return null;
+  if (!key) return { ok: false, reason: "disabled" };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6000);
@@ -38,39 +42,44 @@ async function callGateway(
       body: JSON.stringify({ api_name: apiName, ...params, skill_version: SKILL_VERSION }),
       signal: controller.signal,
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { ok: false, reason: "error" };
     const data = await res.json();
-    if (data?.errcode && data.errcode !== 0) return null;
-    return data;
+    if (data?.errcode && data.errcode !== 0) return { ok: false, reason: "error" };
+    return { ok: true, data };
   } catch {
-    return null;
+    return { ok: false, reason: "error" };
   } finally {
     clearTimeout(timer);
   }
 }
 
-// 在微信读书书城搜一本书，返回可用阅读链接；未配置 key、失败或未命中都返回 null
-export async function findWeReadBook(
+// 查书的完整结果：命中了哪本，没命中，还是 key 未配置 / 网关出错
+export type WeReadSearchResult =
+  | { status: "found"; book: WeReadBook }
+  | { status: "not_found" | "disabled" | "error" };
+
+// 在微信读书书城搜一本书，返回可区分原因的查询结果
+export async function searchWeReadBook(
   title: string,
   author?: string,
-): Promise<WeReadBook | null> {
-  if (!title.trim()) return null;
+): Promise<WeReadSearchResult> {
+  if (!title.trim()) return { status: "not_found" };
 
-  const data = await callGateway("/store/search", {
+  const result = await callGateway("/store/search", {
     keyword: title.trim(),
     scope: 10,
     count: 5,
   });
-  if (!data) return null;
+  if (!result.ok) return { status: result.reason };
 
   const books: any[] = [];
-  for (const group of data.results ?? []) {
+  for (const group of result.data?.results ?? []) {
     if (Array.isArray(group?.books)) books.push(...group.books);
   }
   const infos = books
     .map((b) => b?.bookInfo)
     .filter((b) => b?.bookId && b?.readerLink && !b?.soldout);
-  if (infos.length === 0) return null;
+  if (infos.length === 0) return { status: "not_found" };
 
   const wantTitle = normalize(title);
   const wantAuthor = author ? normalize(author) : "";
@@ -86,14 +95,26 @@ export async function findWeReadBook(
   });
 
   const hit = exact ?? loose;
-  if (!hit) return null;
+  if (!hit) return { status: "not_found" };
 
   return {
-    bookId: String(hit.bookId),
-    title: hit.title ?? title,
-    author: hit.author ?? author ?? "",
-    readerLink: hit.readerLink,
+    status: "found",
+    book: {
+      bookId: String(hit.bookId),
+      title: hit.title ?? title,
+      author: hit.author ?? author ?? "",
+      readerLink: hit.readerLink,
+    },
   };
+}
+
+// 只关心「有没有可读版本」时的简化接口
+export async function findWeReadBook(
+  title: string,
+  author?: string,
+): Promise<WeReadBook | null> {
+  const result = await searchWeReadBook(title, author);
+  return result.status === "found" ? result.book : null;
 }
 
 // 读取一本书在微信读书里的阅读状态：
@@ -109,8 +130,9 @@ export async function getWeReadProgress(
   bookId: string,
 ): Promise<WeReadProgress | null> {
   if (!bookId) return null;
-  const data = await callGateway("/book/getprogress", { bookId });
-  const book = data?.book;
+  const result = await callGateway("/book/getprogress", { bookId });
+  if (!result.ok) return null;
+  const book = result.data?.book;
   if (!book) return null;
   const readingSeconds =
     typeof book.readingTime === "number" && book.readingTime > 0

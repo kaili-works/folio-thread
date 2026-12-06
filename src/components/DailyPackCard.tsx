@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { cacheChapter } from "@/lib/offline";
@@ -98,6 +98,8 @@ export default function DailyPackCard({
 
   const [pack, setPack] = useState<Pack | null>(null);
   const [names, setNames] = useState<Record<string, string>>({});
+  // 上次向微信读书拉取进度的时间，避免 focus 与 visibilitychange 连续触发两次
+  const lastWereadSync = useRef(0);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
@@ -186,11 +188,14 @@ export default function DailyPackCard({
     }).catch(() => null);
   }
 
-  // 进页面时顺便让服务端按微信读书的最新阅读时长重算今日进度
-  async function syncWeread() {
-    const res = await fetch("/api/weread/sync", { method: "POST" }).catch(
-      () => null,
-    );
+  // 进页面时顺便让服务端按微信读书的最新阅读时长重算今日进度；
+  // force 用于从微信读书返回时立刻刷新，不受清单同步间隔限制
+  async function syncWeread(force = false) {
+    const res = await fetch("/api/weread/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ force }),
+    }).catch(() => null);
     if (!res?.ok) return false;
     const json = await res.json().catch(() => null);
     return Boolean(json?.pack_updated);
@@ -362,6 +367,15 @@ export default function DailyPackCard({
         }
       }
       if (pack && pack.items.length > 0) {
+        // 从微信读书返回时重新拉一次累计时长，重算今天的进度
+        if (pack.items.some((it) => it.weread)) {
+          if (Date.now() - lastWereadSync.current < 5000) return;
+          lastWereadSync.current = Date.now();
+          void (async () => {
+            if (await syncWeread(true)) await loadPack(false);
+          })();
+          return;
+        }
         loadProgress(pack, userId);
       }
     }

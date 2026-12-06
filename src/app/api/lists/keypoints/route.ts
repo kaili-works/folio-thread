@@ -93,15 +93,15 @@ export async function POST(request: Request) {
     }
     const body = await request.json().catch(() => ({}));
     const listId = body?.list_id as string | undefined;
-    if (!listId) throw new ApiError(400, "缺少清单");
+    if (!listId) throw new ApiError(400, "缺少书单");
 
     const { data: list } = await supabase
       .from("reading_lists")
       .select("id, user_id")
       .eq("id", listId)
       .maybeSingle();
-    if (!list) throw new ApiError(404, "清单不存在");
-    if (list.user_id !== user.id) throw new ApiError(403, "无权访问该清单");
+    if (!list) throw new ApiError(404, "书单不存在");
+    if (list.user_id !== user.id) throw new ApiError(403, "无权访问该书单");
 
     const { data: rows } = await supabase
       .from("list_items")

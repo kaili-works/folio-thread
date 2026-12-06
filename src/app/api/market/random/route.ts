@@ -29,7 +29,7 @@ function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-// AI 随机生成一份「主题 + 书单」预览，用户可再点「使用此清单」保存为自己的主题
+// AI 随机生成一份「主题 + 书单」预览，用户可再点「使用此书单」保存为自己的主题
 export async function POST() {
   try {
     const user = await requireUser();
@@ -49,12 +49,12 @@ export async function POST() {
     const system =
       locale === "en"
         ? [
-            "You design reading themes for a book-list market: one concrete, actionable research theme plus an ordered reading list.",
+            "You design reading themes for inspiration maps: one concrete, actionable research theme plus an ordered reading list.",
             "The theme must be specific with a clear angle, never a vague “introduction to X”.",
             "Output JSON only, no explanation.",
           ].join("\n")
         : [
-            "你是阅读规划助手，负责为「书单市集」随机设计一个具体、可执行的研究主题，并给出循序书单。",
+            "你是阅读规划助手，负责为「灵感地图」随机设计一个具体、可执行的研究主题，并给出循序书单。",
             "主题要具体、有抓手，不要写成泛泛的「XX入门」。",
             "只输出 JSON，不要任何解释。",
           ].join("\n");

@@ -9,8 +9,8 @@ export const en: Dict = {
     library: "Library",
     today: "Today's reading",
     stats: "Stats",
-    market: "Book-list market",
-    marketShort: "Market",
+    market: "Discover",
+    marketShort: "Discover",
     libraryShort: "Library",
     notes: "Notes",
     guide: "Guide",
@@ -28,17 +28,23 @@ export const en: Dict = {
     descLabel: "Describe the theme in your own words",
     descPlaceholder:
       "e.g. A beginner's path into how cities work and how people live in them",
-    createHelp:
-      "Describe your theme in one sentence. Hit “Let AI recommend books” for 5–6 titles ordered easy to hard. Confirm the list, then add the EPUBs; if WeRead has the book, today's reading links there.",
     create: "Create theme",
+    creating: "Creating…",
+    nameRequired: "Enter a theme name first",
     cancel: "Cancel",
     loadingThemes: "Loading themes…",
     emptyKicker: "No themes yet",
     emptyTitle: "Start with one question you want to study",
     emptyBody:
-      "For example, “A beginner's guide to how cities work.” AI will suggest 5–6 books in order; read a little each day within your budget, and your notes and progress stay here.",
+      "For example, “A beginner's guide to how cities work.” After creating it, build a reading map and pick books, or generate a quick list directly; read a little each day within your budget, and your notes and progress stay here.",
+    hintStart:
+      "Start with a theme name: fill it in, hit “Create theme”, then choose a mode.",
+    hintMode:
+      "Recommended: use “Reading map” — build the routes first, then pick books.",
+    hintPick:
+      "Pick 2–3 books, then use the button at the bottom right to create the list.",
+    hintClose: "Dismiss hint",
     myThemes: (n: number) => `My themes · ${n}`,
-    manage: "Manage",
     manageClose: "Done",
     railMeta: (books: number, read: number, minutes: number) =>
       `${books} ${books === 1 ? "book" : "books"} · ${read} read · ${formatDuration(minutes, "en")}/day`,
@@ -76,6 +82,11 @@ export const en: Dict = {
     recommending: "Recommending…",
     unknownBook: "Unknown title",
     wereadChip: "WeRead",
+    wereadUnavailable: "Not on WeRead",
+    wereadKeyNeeded:
+      "WeRead links need an API key and are currently unavailable.",
+    wereadCheckFailed:
+      "WeRead is temporarily unavailable; it will retry later.",
     readingPath: "Reading Path",
     readingList: "Reading List",
     genPoints: "Key points",
@@ -134,7 +145,7 @@ export const en: Dict = {
     helpSummary: "How list controls work",
     helpMove: "Up / Down: change this book's place in the reading order.",
     helpReplace:
-      "Swap: ask AI to pick a new book for this slot, keeping continuity with the books around it and avoiding duplicates.",
+      "Swap: ask AI to pick a new book for this place in the list, keeping continuity with the books around it and avoiding duplicates.",
     helpLock:
       "Lock: pin this item so AI won't move or replace it when regenerating.",
     helpShelve:
@@ -149,12 +160,12 @@ export const en: Dict = {
     emptyThemes:
       "No themes yet. Hit “New theme” in the top-right to start building a list.",
     emptyList:
-      "Nothing here yet. AI will recommend 5–6 books based on your description, ordered from easy to hard; you can edit them one by one afterwards.",
+      "Nothing here yet. Pick books from the reading map, or let AI generate a quick list directly; you can edit the books one by one afterwards.",
     listNoBooks:
       "None of these books can be read yet: there's no matching EPUB in your library and no WeRead match. Upload them, then hit Refresh to match by title automatically.",
     listLoadFailed: (error: string) => `Failed to load the list: ${error}`,
     listLoadFailedHint:
-      "This usually means a database migration is missing (for example 0009, list_items.lang) or the network failed. Fix it, then hit Retry or reload the page.",
+      "This usually means the service is temporarily unavailable or the network failed. Try again, then reload the page. If you're the deployer, make sure the latest database migration has been run.",
     retry: "Retry",
     budgetInvalid: "Daily reading budget must be between 5 and 180 minutes.",
     replaced: (title: string) =>
@@ -208,6 +219,70 @@ export const en: Dict = {
       `Couldn't save domain: ${error}`,
     domainUpdated: (domain: string) => `Domain set to “${domain}”`,
     uncategorized: "Uncategorized",
+    // Reading map
+    modeLabel: "Generation mode",
+    modeMap: "Reading map",
+    modeMapDesc: "Build a panoramic reading route map first, then pick books",
+    modeMinimal: "Quick list",
+    modeMinimalDesc: "One step: get the book list directly",
+    mapKicker: "Reading map",
+    mapIntro: "Design a few reading routes for this theme, then pick books along them.",
+    mapBuilding:
+      "Building your reading map. This takes about a minute — thanks for waiting.",
+    mapGenerate: "Generate reading map",
+    mapGenerating: "Building the map…",
+    mapRegenerate: "Regenerate map",
+    mapReady: (n: number) =>
+      `Reading map ready with ${n} routes — pick your books.`,
+    mapPartial: (ok: number, total: number) =>
+      `Generated ${ok}/${total} routes. You can retry the rest one by one.`,
+    mapReplanning: "Some routes are short on books. Rebuilding the routes…",
+    mapReplanned: "New routes are ready.",
+    mapReplanFailed: (error: string | number) =>
+      `Could not rebuild the routes; keeping the current map: ${error}`,
+    mapProgress: (done: number, total: number, label: string) =>
+      `Picking books for “${label || "route"}” ${done}/${total}…`,
+    mapFailed: (error: string | number) => `Couldn't generate the map: ${error}`,
+    mapModeOn: "Reading map enabled — you can extend the list across routes.",
+    mapModeOff: "Switched to Quick list. You can switch back to the reading map anytime.",
+    toMap: "Enable reading map",
+    toMinimal: "Switch to Quick list",
+    mapUpsell:
+      "Enable the reading map to pick more books from other routes and add them to this list.",
+    routePick: "Pick books for this route",
+    routeRepick: "Pick again",
+    routePicking: "Picking…",
+    routePicked: (label: string, n: number) => `Picked ${n} books for “${label}”.`,
+    routePickFailed: (error: string | number) => `Couldn't pick books: ${error}`,
+    pickedCount: (n: number) => `${n} selected`,
+    mapAudience: (who: string) => `For: ${who}`,
+    mapExtras: "Further reading",
+    mapExtrasHint: "Related books that didn't fit a route, but are still worth reading.",
+    questionsMore: "More related questions",
+    questionsLess: "Show less",
+    mapBoardTitle: (name: string) => `Reading map for “${name}”`,
+    mapCollapse: "Collapse",
+    mapExpand: "Expand",
+    listExtendTitle: "List extension",
+    listExtendHint: (n: number) =>
+      `${n} more book${n === 1 ? "" : "s"} from the map ${n === 1 ? "is" : "are"} not in your list yet — keep picking.`,
+    listExtendDoneHint:
+      "Every book on the map is already in your list. Regenerate the map to find new books.",
+    listExtendCta: "Keep picking",
+    listExtendRegen: "Regenerate map",
+    emptyListMap:
+      "Your book list is still empty — pick a few books from the reading map.",
+    openMap: "Open reading map",
+    inList: "In list",
+    createList: "Create list from selection",
+    addToList: "Add to current list",
+    creatingList: "Writing to list…",
+    listFromPicks: (n: number) =>
+      `Draft list created with ${n} books. Adjust it book by book.`,
+    appendResult: (n: number) =>
+      n > 0 ? `Added ${n} books.` : "No new books to add.",
+    listFromPicksFailed: (error: string | number) =>
+      `Couldn't create the list: ${error}`,
   },
   today: {
     title: "Today's reading",
@@ -250,7 +325,7 @@ export const en: Dict = {
     loadFailed:
       "Couldn't load today's reading. Check your connection and try again.",
     cachedHint: (date: string) =>
-      `Showing the version cached on ${date}. It will refresh once you're back online.`,
+      `Showing the copy of today's reading saved on ${date}. It will refresh once you're back online.`,
     empty:
       "Nothing scheduled for today yet. Once your theme list has readable books, today's chapters will be generated automatically.",
     emptyNoTheme:
@@ -388,10 +463,9 @@ export const en: Dict = {
     loadFailed: "Failed to load stats",
     classifyBtn: (n: number) => `Classify ${n} themes with AI`,
     classifying: "Classifying…",
-    classifyHint:
-      "Runs one AI classification call; unavailable without AI_API_KEY (or DEEPSEEK_API_KEY)",
+    classifyHint: "Theme classification needs an AI service; unavailable without one",
     classifyNoKey:
-      "AI_API_KEY (or DEEPSEEK_API_KEY) is not configured, so themes cannot be classified automatically (see the AI setup in README)",
+      "No AI service is configured, so themes cannot be classified automatically (deployers: see the AI setup in README)",
     classifyFailed: "Classification failed. Please try again later.",
     exportRead: "Export finished list",
     exportTitle: "# Finished reading",
@@ -415,7 +489,7 @@ export const en: Dict = {
     domainKicker: "Domain baskets",
     domainHint: "Click a card to pull it out, click again to open the list",
     domainNotReady:
-      "Domain classification is not enabled yet: run database/0008_theme_domain.sql in the Supabase SQL Editor (adds a domain column to themes), then refresh and it classifies automatically.",
+      "Domain classification is unavailable right now. Refresh to try again; if you're the deployer, make sure the latest database migration has been run.",
     domainMeta: (lists: number, books: number, pct: number) =>
       `${lists} ${lists === 1 ? "list" : "lists"} · ${books} ${books === 1 ? "book" : "books"} · ${pct}% done`,
     basketMeta: (total: number, completed: number) =>
@@ -451,7 +525,7 @@ export const en: Dict = {
     timeNoData:
       "No reading time recorded yet — open any book and read for a while.",
     timeUnavailable:
-      "Reading time is unavailable: make sure database/0010_reading_daily.sql has been run on this Supabase project.",
+      "Reading time is unavailable right now. Refresh to try again; if you're the deployer, make sure the latest database migration has been run.",
     unitMinute: "min",
     listKicker: "List completion",
     listHint: "Finished chapters over total chapters, per list",
@@ -503,34 +577,49 @@ export const en: Dict = {
     exportFileFallback: "notes",
   },
   market: {
-    kicker: "Book-list market",
-    title: "Reading path ideas",
-    intro:
-      "Curated theme reading lists, ready to become your own; or generate a fresh one at random.",
+    kicker: "Discover",
+    title: "Sample maps / lists",
+    intro: "Six sample maps: a different route for each kind of reading need.",
+    listsIntro:
+      "Curated theme lists, ready to become your own with a few tweaks.",
+    modeLabel: "Discover content",
+    modeMaps: "Reading maps",
+    modeLists: "Curated lists",
+    openMap: "Open map",
+    hotLabel: "Current questions",
+    routesLabel: "Routes you can take",
+    answering: "What it answers",
+    audience: "Who it's for",
+    routeBooks: "Books on this route",
+    changeMap: "Back to Discover",
+    pickHelp:
+      "Pick the books you want in your new list; you can add more from other routes later.",
+    savePicked: (n: number) =>
+      `Create a list with ${n} ${n === 1 ? "book" : "books"}`,
+    saving: "Creating…",
+    emptySelection: "Pick at least one book first.",
+    createFailed: (error: string | number) => `Could not create the list: ${error}`,
+    loading: "Loading…",
     loadFailed: "Failed to load lists. Please try again later.",
     applied: (name: string) =>
-      `Added “${name}” to your themes — open Themes & lists to review or refresh matches.`,
-    applyFailed: (error: string) => `Failed to use: ${error}`,
-    randomFailed: (error: string) => `Generation failed: ${error}`,
-    generating: "Generating with AI…",
-    randomCta: "Generate a random list",
-    randomKicker: "AI generated",
+      `Added “${name}” to your themes — open Themes & lists to review.`,
+    applyFailed: (error: string | number) => `Failed to use: ${error}`,
     using: "Adding…",
     useList: "Use this list",
-    regenerate: "Try another",
-    regenerating: "Generating…",
-    booksLabel: "Books",
-    budgetLabel: "Daily budget",
     booksCount: (n: number) => `${n} ${n === 1 ? "book" : "books"}`,
-    minutes: (n: number) => formatDuration(n, "en"),
     perDay: (n: number) => `${formatDuration(n, "en")} a day`,
-    afterUseTip:
-      "After adding it, you can fine-tune order and budget in Themes & lists.",
-    loading: "Loading…",
     expand: "Show books",
     pendingTip:
-      "Books in these lists start as “Needs EPUB”. Open Themes & lists and hit Refresh to match books already in your library.",
+      "Books in these lists start as “To add”. Open Themes & lists and hit Refresh to match books already in your library.",
     goThemes: "Go to my themes & lists →",
+    kinds: {
+      field: "Enter a new field",
+      skill: "Learn a skill or tool",
+      question: "Answer a specific question",
+      history: "Revisit a historical moment",
+      resonance: "Seek emotional resonance",
+      genre: "Explore a genre",
+    },
   },
   guide: {
     kicker: "Guide · How it works",
@@ -538,7 +627,7 @@ export const en: Dict = {
     close: "Close guide",
     startTitle: "Four steps to start today's reading",
     startLead:
-      "You don't need a finished list or a finished book. Follow the sequence once and a daily reading rhythm forms.",
+      "Start with one theme: explore the reading map, pick books along the routes, then settle into a daily reading rhythm.",
     prev: "Back",
     readerTab: "Reader features →",
     finish: "Start reading",
@@ -555,19 +644,19 @@ export const en: Dict = {
     steps: [
       {
         title: "Create a theme",
-        text: "Create the theme you want to explore in Themes & lists. Short on ideas? Browse the book-list market for ready-made lists.",
+        text: "Create a theme in Themes & lists and describe what you want to study in one sentence. Short on ideas? Try Discover.",
       },
       {
-        title: "Generate and confirm a list",
-        text: "Describe the topic in your own words and hit “Recommend with AI”. The model picks 5–6 books and orders them from easier to harder.",
+        title: "Build a reading map and pick books",
+        text: "Choose how to generate: Reading map lays out several routes plus further reading, and you pick books along them; Quick list gives you a list in one step.",
       },
       {
-        title: "Upload books and match",
-        text: "Upload EPUBs for the pending books in your Library; the app splits them into daily portions automatically.",
+        title: "Add the books",
+        text: "Upload EPUBs for the pending titles in your Library; the app splits them into daily portions automatically. Titles available on WeRead open there.",
       },
       {
-        title: "Generate today's reading and start",
-        text: "Open Today, generate today's reading, and start on today's portion.",
+        title: "Generate today's reading",
+        text: "Open Today and hit “Generate today's reading”; it schedules today's chapters to your daily budget.",
       },
     ],
     startTitle: "Start your tailored reading journey",
@@ -588,7 +677,7 @@ export const en: Dict = {
       },
       {
         label: "Audio",
-        text: "Speech tries Azure first when it's configured, then a local Edge TTS install, then Baidu as the last cloud option; if none of them works, it falls back to the browser's built-in voices. Speed is adjustable, and the default rain ambience can be turned off, switched to piano, or replaced with your own audio file.",
+        text: "Pick from the available cloud voices; if the cloud is unavailable, the app falls back to your device's built-in voice. Speed is adjustable, and the default rain ambience can be turned off, switched to piano, or replaced with your own audio file.",
       },
       {
         label: "WeRead",
@@ -625,8 +714,7 @@ export const en: Dict = {
     original: "Original",
     translate: "Translate",
     translating: "Translating…",
-    translateTitle:
-      "Runs one AI translation call; unavailable without AI_API_KEY (or DEEPSEEK_API_KEY)",
+    translateTitle: "Translation needs an AI service; unavailable without one",
     settings: "Settings",
     fontSizeLabel: "Font size",
     fontSizeDown: "Decrease font size",
@@ -664,11 +752,11 @@ export const en: Dict = {
     completeGuide:
       "When you finish a chapter, tap Finish chapter at the bottom to count it toward today's progress.",
     offlineHint:
-      "Offline mode: showing the cached chapter text. Translations are available when you're back online.",
+      "Offline mode: showing the saved chapter text. Translations are available when you're back online.",
     translateFailed:
       "Translation is temporarily unavailable, so the original text is shown. It will retry automatically when you turn the page.",
     noApiKey:
-      "AI_API_KEY (or DEEPSEEK_API_KEY) is not configured, so translation is unavailable (see the AI setup in README)",
+      "No AI service is configured, so translation is unavailable (deployers: see the AI setup in README)",
   },
   audio: {
     kicker: "Listen",
@@ -722,6 +810,12 @@ export const en: Dict = {
     deleting: "Deleting…",
     mismatch: "That email doesn't match. Try again.",
     failed: (error: string | number) => `Couldn't delete the account: ${error}`,
+    aiUsageTitle: "AI usage",
+    aiUsageValue: (used: number, limit: number) =>
+      `${used} / ${limit} calls used today`,
+    aiUsageNoLimit: "No daily limit set on this instance",
+    aiUsageBody:
+      "The limit is configured by the instance owner in .env (AI_DAILY_LIMIT_PER_USER) to protect the shared AI key.",
   },
   common: {
     closeHint: "Dismiss hint",

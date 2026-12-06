@@ -30,16 +30,16 @@ async function recommendOne(params: {
     params;
 
   const system =
-    "你是阅读规划助手。根据研究主题和书目序列中的位置，为清单里的某一本推荐替代书。只输出 JSON，不要任何解释。";
+    "你是阅读规划助手。根据研究主题和书目序列中的位置，为书单里的某一本推荐替代书。只输出 JSON，不要任何解释。";
 
   const userPrompt = [
     `研究主题：${themeName}`,
     description ? `主题描述：${description}` : "",
-    `这份清单按由浅入深排列，共 ${total} 本，现在要替换第 ${position} 本。`,
-    before.length ? `排在它前面的是：${before.join("、")}` : "它是清单的第一本。",
-    after.length ? `排在它后面的是：${after.join("、")}` : "它是清单的最后一本。",
+    `这份书单按由浅入深排列，共 ${total} 本，现在要替换第 ${position} 本。`,
+    before.length ? `排在它前面的是：${before.join("、")}` : "它是书单的第一本。",
+    after.length ? `排在它后面的是：${after.join("、")}` : "它是书单的最后一本。",
     "请推荐 1 本替代书：难度要与这个位置匹配，与前后书目自然衔接。",
-    exclude.length ? `以下书目已在清单里，不要重复推荐：${exclude.join("、")}` : "",
+    exclude.length ? `以下书目已在书单里，不要重复推荐：${exclude.join("、")}` : "",
     '输出格式：{"book":{"title":"书名","author":"作者","reason":"推荐理由"}}',
     ...reasonRules(locale),
     outputLanguageRule(locale),
@@ -81,7 +81,7 @@ async function recommendOne(params: {
   return rec;
 }
 
-// 换一本：为清单里的某一项重新推荐一本书，原位替换，顺序不变
+// 换一本：为书单里的某一项重新推荐一本书，原位替换，顺序不变
 export async function POST(request: Request) {
   const supabase = await createServerSupabase();
   try {
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
     }
     const body = await request.json();
     const itemId = body?.item_id as string | undefined;
-    if (!itemId) throw new ApiError(400, "缺少清单项");
+    if (!itemId) throw new ApiError(400, "缺少书单条目");
 
     const locale = await getRequestLocale();
 
@@ -103,14 +103,14 @@ export async function POST(request: Request) {
       .select("*")
       .eq("id", itemId)
       .single();
-    if (!item) throw new ApiError(404, "清单项不存在");
+    if (!item) throw new ApiError(404, "书单条目不存在");
 
     const { data: list } = await supabase
       .from("reading_lists")
       .select("*")
       .eq("id", item.reading_list_id)
       .single();
-    if (!list) throw new ApiError(404, "清单不存在");
+    if (!list) throw new ApiError(404, "书单不存在");
 
     const { data: theme } = await supabase
       .from("themes")

@@ -25,20 +25,21 @@ In the age of AI, we often need to learn across fields quickly. Existing reading
 
 ## Core features
 
-- **AI reading plan**: Give it a subject and AI returns 5–6 books, ordered from easier to harder, each with a recommendation and its key concepts. Adjust the whole list in one sentence, or just swap a single book or reorder the list.
+- **AI reading plan**: Give it one theme and AI can first build a “reading map”, then you pick books along its routes into a list; or choose “Quick list” to get a list directly in one step. Later adjust the whole list in one sentence, swap a single book, or reorder it.
+- **Inspiration maps**: Built-in sample reading maps and curated lists. Pick books across routes to start a new list, or adopt a ready-made list as it is.
 - **Private library**: Collect the EPUBs for the list yourself and upload them to your library. The library also lists the books from your lists that are still missing, so you can see what to add next. If you have a WeRead account and choose to configure a WeRead API key, it also provides direct links to WeRead. This saves some searching, but specialised books in some fields may not be on WeRead and still need to be found yourself.
 - **Today's reading**: Using your daily budget and reading speed, it slices the uploaded books into today's chapters (hiding the rest) until the whole list is finished; several lists can progress in parallel.
 - **Check-in reader**: Mark a chapter done to track progress and update the daily portion. The reader also supports AI translation for foreign-language books, audio with optional background music, and notes. However, if you have high standards for typography, FolioThread may disappoint you.
 - **Domain review**: Classifies and visualises all of your reading lists by domain, so you can see every field you are exploring or have explored.
-- **Reading-time review**: The reader records foreground reading time in 30-second heartbeats; stats show today's actual time against your daily budget, a 30-day trend, and per-list chapter completion. Phone, tablet and desktop each get their own layout.
+- **Reading-time review**: The reader records foreground reading time in 30-second heartbeats; stats show today's actual time against your daily budget, a 30-day trend, and per-list chapter completion.
 
 ## Demo
 
 <p align="center">
-  <img src="docs/media/en-create-theme.gif" width="360" alt="Create a theme, AI drafts the list, switch list / path views" />
+  <img src="docs/media/en-create-theme.gif" width="360" alt="Create a theme, build a reading map, pick books and switch list / path views" />
   <img src="docs/media/en-adjust-list.gif" width="360" alt="Fine-tune a list: reorder, swap, shelve and confirm" />
 </p>
-<p align="center"><sub>1 · Create a theme, AI drafts the list; list / path views　　2 · Fine-tune: reorder, swap, shelve, confirm</sub></p>
+<p align="center"><sub>1 · Create a theme, build a reading map, pick books; list / path views　　2 · Fine-tune: reorder, swap, shelve, confirm</sub></p>
 
 <p align="center">
   <img src="docs/media/en-upload-library.gif" width="360" alt="Upload an EPUB to the library" />
@@ -59,9 +60,11 @@ The theme used here is “Embodied AI”. Demo data is mocked locally and belong
 ### 1. Create the database (Supabase)
 
 1. Create a new Supabase project.
-2. Open **SQL Editor** and run [`database/init.sql`](database/init.sql) as one script (equivalent to running migrations `0001`→`0010` in order).
+2. Open **SQL Editor** and run [`database/init.sql`](database/init.sql) as one script (it consolidates every migration under `database/`; you don't need to run them one by one).
 3. Open **Storage** and create a **private** bucket named exactly `shared`.
 4. Open **Authentication → Providers → Email** and turn off **Confirm email** (otherwise new accounts cannot sign in right away).
+
+> **Upgrading an existing install**: run any migrations under `database/` that you haven't applied yet, in numeric order. Going from 0.3.x to 0.4.0 needs `0011_themes_entry_map.sql`, `0012_themes_entry_mode.sql`, `0013_theme_domain_keys.sql` and `0014_ai_usage_daily.sql`; then run `notify pgrst, 'reload schema';`. A fresh install only needs `init.sql`.
 
 ### 2. Configure environment variables
 
@@ -93,11 +96,11 @@ To try it on a phone or tablet, open `http://<your-ip>:3000` over the same LAN o
 ### 4. Self-check
 
 ```bash
-npm run doctor                      # env vars + 14 core tables
+npm run doctor                      # env vars + 15 core tables + key columns
 curl "localhost:3000/api/health?db=1"   # run again while the app is up
 ```
 
-`npm run doctor` tells you exactly which variable or table is missing. If tables are missing, rerun `init.sql`.
+`npm run doctor` tells you exactly which variable, table, or column is missing. If tables or columns are missing, rerun `init.sql` or apply the migration it points to.
 
 ## Docker
 
@@ -132,7 +135,8 @@ For the free edge-tts tier, install Python 3 and run `pip install edge-tts`. Wit
 | Variable | Behaviour when missing |
 | --- | --- |
 | `AI_API_KEY` (or `DEEPSEEK_API_KEY`) | Generating or regenerating a list returns **503** with no fallback; translation and theme classification stay unavailable; key-point extraction fails silently |
-| `WEREAD_API_KEY` | Hides the "readable on WeRead" link and badge |
+| `WEREAD_API_KEY` | No WeRead links or badges; the themes page shows a note under the today's-pack rules asking you to configure the key |
+| `AI_DAILY_LIMIT_PER_USER` | No per-account daily AI limit; when set, theme classification, reading-map generation and replanning, and translation return 429 after the cap, and the account page shows today's usage |
 | `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` | Azure is skipped; speech tries Azure → local edge-tts → Baidu, then falls back to the browser voice |
 | `EDGE_TTS_PYTHON` | Pin the Python interpreter used by edge-tts; otherwise it is auto-detected |
 | `EDGE_TTS_DISABLED=1` | Disables local edge-tts, still trying Azure / Baidu |

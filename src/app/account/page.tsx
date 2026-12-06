@@ -20,6 +20,9 @@ export default function AccountPage() {
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aiUsage, setAiUsage] = useState<{ used: number; limit: number } | null>(
+    null,
+  );
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -35,6 +38,22 @@ export default function AccountPage() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 今日 AI 用量：上限由实例管理员配置，用户只读
+  useEffect(() => {
+    if (!userId) return;
+    void fetch("/api/usage/ai")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (
+          typeof json?.used === "number" &&
+          typeof json?.limit === "number"
+        ) {
+          setAiUsage({ used: json.used, limit: json.limit });
+        }
+      })
+      .catch(() => {});
+  }, [userId]);
 
   async function removeAccount() {
     if (typed.trim().toLowerCase() !== email.trim().toLowerCase()) {
@@ -70,6 +89,20 @@ export default function AccountPage() {
           <div className="account-value">
             {loading ? t.account.loading : email || t.account.signedOutHint}
           </div>
+        </section>
+
+        <section className="card account-card">
+          <div className="account-label">{t.account.aiUsageTitle}</div>
+          <div className="account-value">
+            {aiUsage
+              ? aiUsage.limit > 0
+                ? t.account.aiUsageValue(aiUsage.used, aiUsage.limit)
+                : t.account.aiUsageNoLimit
+              : t.account.loading}
+          </div>
+          {aiUsage && aiUsage.limit > 0 && (
+            <p className="muted account-text">{t.account.aiUsageBody}</p>
+          )}
         </section>
 
         <section className="card account-card">

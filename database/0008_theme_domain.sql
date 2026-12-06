@@ -1,4 +1,5 @@
--- 主题领域：统计页按领域分篮子（AI 自动归类，可手动修改）
+-- 主题领域：统计页按领域分篮子（在统计页点「AI 归类」后写入，可手动修改）
+-- 注意：0013 会把约束放宽为同时接受英文 key 和这里的中文标签。
 alter table public.themes
   add column if not exists domain text;
 

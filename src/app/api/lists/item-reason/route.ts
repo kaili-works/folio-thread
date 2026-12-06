@@ -8,7 +8,7 @@ import { outputLanguageRule, reasonRules } from "@/lib/ai-locale";
 import { errorResponse } from "@/lib/api-response";
 import { tApi } from "@/lib/api-messages";
 
-// 按当前界面语言重写某条清单项的推荐理由，书不变，只换文案
+// 按当前界面语言重写某条书单条目的推荐理由，书不变，只换文案
 export async function POST(request: Request) {
   const supabase = await createServerSupabase();
   try {
@@ -23,21 +23,21 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const itemId = body?.item_id as string | undefined;
-    if (!itemId) throw new ApiError(400, "缺少清单项");
+    if (!itemId) throw new ApiError(400, "缺少书单条目");
 
     const { data: item } = await supabase
       .from("list_items")
       .select("*")
       .eq("id", itemId)
       .single();
-    if (!item) throw new ApiError(404, "清单项不存在");
+    if (!item) throw new ApiError(404, "书单条目不存在");
 
     const { data: list } = await supabase
       .from("reading_lists")
       .select("*")
       .eq("id", item.reading_list_id)
       .single();
-    if (!list) throw new ApiError(404, "清单不存在");
+    if (!list) throw new ApiError(404, "书单不存在");
 
     const { data: theme } = await supabase
       .from("themes")
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
         author = doc.author ?? "";
       }
     }
-    if (!title) throw new ApiError(400, "清单项缺少书名");
+    if (!title) throw new ApiError(400, "书单条目缺少书名");
 
     const { key: apiKey, url, model } = getAiConfig();
     if (!apiKey) {
@@ -67,12 +67,12 @@ export async function POST(request: Request) {
     }
 
     const system =
-      "你是阅读规划助手。为清单里的一本书重写推荐理由。只输出 JSON，不要任何解释。";
+      "你是阅读规划助手。为书单里的一本书重写推荐理由。只输出 JSON，不要任何解释。";
     const userPrompt = [
       `研究主题：${theme.name}`,
       theme.description ? `主题描述：${theme.description}` : "",
       `书目：《${title}》${author ? `（${author}）` : ""}`,
-      "按下面的要求重写这本书在清单里的推荐理由，不要更换书目。",
+      "按下面的要求重写这本书在书单里的推荐理由，不要更换书目。",
       '输出格式：{"reason":"推荐理由"}',
       ...reasonRules(locale),
       outputLanguageRule(locale),

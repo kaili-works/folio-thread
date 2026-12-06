@@ -255,18 +255,6 @@ export default function StatsPage() {
             <h1>{t.stats.title}</h1>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            {stats && stats.unclassified > 0 && (
-              <button
-                className="btn-ghost btn-sm"
-                onClick={classifyThemes}
-                disabled={classifying}
-                title={t.stats.classifyHint}
-              >
-                {classifying
-                  ? t.stats.classifying
-                  : t.stats.classifyBtn(stats.unclassified)}
-              </button>
-            )}
             {stats && stats.completed_items.length > 0 && (
               <button className="btn-ghost btn-sm" onClick={exportMarkdown}>
                 {t.stats.exportRead}
@@ -514,8 +502,29 @@ export default function StatsPage() {
             <section className="stats-section">
               <div className="card-head">
                 <span className="kicker">{t.stats.domainKicker}</span>
-                <span style={{ fontSize: 10.5, color: "var(--ft-faint)" }}>
-                  {t.stats.domainHint}
+                <span
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <span style={{ fontSize: 10.5, color: "var(--ft-faint)" }}>
+                    {t.stats.domainHint}
+                  </span>
+                  {stats.unclassified > 0 && (
+                    <button
+                      className="btn-line btn-sm"
+                      onClick={classifyThemes}
+                      disabled={classifying}
+                      title={t.stats.classifyHint}
+                    >
+                      {classifying
+                        ? t.stats.classifying
+                        : t.stats.classifyBtn(stats.unclassified)}
+                    </button>
+                  )}
                 </span>
               </div>
 

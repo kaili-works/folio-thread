@@ -25,6 +25,7 @@ const OPTIONAL = [
     "缺失时清单生成返回 503；翻译 / 归类 / 知识点不可用",
   ],
   ["WEREAD_API_KEY", "缺失时隐藏微信读书入口"],
+  ["AI_DAILY_LIMIT_PER_USER", "缺失时不限制每个账号的每日 AI 调用次数"],
   ["EDGE_TTS_PYTHON", "缺失时跳过 Edge TTS"],
   ["AZURE_SPEECH_KEY", "缺失时跳过 Azure 语音"],
 ];
@@ -44,6 +45,7 @@ const TABLES = [
   "daily_packs",
   "reading_stats",
   "reading_daily",
+  "ai_usage_daily",
 ];
 
 // 表存在不代表结构完整：缺列时前端查询会整体失败（例如清单页读 list_items.lang），
@@ -51,6 +53,10 @@ const TABLES = [
 const COLUMNS = [
   ["list_items", "lang", "0009_list_item_lang.sql"],
   ["reading_daily", "source", "0010_reading_daily.sql"],
+  ["themes", "entry_map", "0011_themes_entry_map.sql"],
+  ["themes", "entry_route_ids", "0011_themes_entry_map.sql"],
+  ["themes", "map_lang", "0011_themes_entry_map.sql"],
+  ["themes", "entry_mode", "0012_themes_entry_mode.sql"],
 ];
 
 const missing = REQUIRED.filter(([key]) => !process.env[key]?.trim());
@@ -103,7 +109,7 @@ const unreachable = results.filter((row) => row.error && !missingTables.includes
 if (missingTables.length > 0) {
   console.error("\n[check-env] 数据库缺少表：");
   for (const row of missingTables) console.error(`  - ${row.table}`);
-  console.error("\n请在 Supabase SQL Editor 中执行 database/init.sql（或按 0001→0010 顺序执行迁移）。\n");
+  console.error("\n请在 Supabase SQL Editor 中执行 database/init.sql（或按编号顺序执行全部迁移）。\n");
   process.exit(1);
 }
 if (unreachable.length > 0) {

@@ -8,8 +8,9 @@ import {
 } from "@/lib/market";
 import { getRequestLocale } from "@/lib/request-locale";
 import { errorResponse } from "@/lib/api-response";
+import { searchWeReadBook } from "@/lib/weread";
 
-// 列出书单市集模板（按界面语言返回）
+// 列出灵感地图的预置模板（按界面语言返回）
 export async function GET() {
   try {
     await requireUser();
@@ -20,7 +21,7 @@ export async function GET() {
   }
 }
 
-// 克隆某个模板：创建同名主题 + 草稿清单（库外候选，待刷新匹配）
+// 克隆某个模板：创建同名主题 + 草稿书单（库外候选，待刷新匹配）
 // 也接受 AI 随机生成的 template（此时没有 template_id）
 export async function POST(request: Request) {
   try {
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
       tpl = localizeMarketTemplate(found, locale);
     } else if (generated) {
       const name = String(generated.name ?? "").trim();
-      if (!name) throw new ApiError(400, "生成的清单缺少主题名称");
+      if (!name) throw new ApiError(400, "生成的书单缺少主题名称");
       const books = (Array.isArray(generated.books) ? generated.books : [])
         .map((b) => ({
           title: String(b?.title ?? "").trim(),
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
         }))
         .filter((b) => b.title)
         .slice(0, 10);
-      if (books.length === 0) throw new ApiError(400, "生成的清单没有书目");
+      if (books.length === 0) throw new ApiError(400, "生成的书单没有书目");
       tpl = {
         name: name.slice(0, 60),
         description: String(generated.description ?? "").trim().slice(0, 500),
@@ -92,24 +93,47 @@ export async function POST(request: Request) {
       .select()
       .single();
     if (listErr || !list) {
-      throw new ApiError(500, `创建清单失败：${listErr?.message ?? "未知错误"}`);
+      throw new ApiError(500, `创建书单失败：${listErr?.message ?? "未知错误"}`);
     }
 
-    const rows = tpl.books.map((b, i) => ({
-      reading_list_id: list.id,
-      order_index: i + 1,
-      reason: b.reason,
-      lang: locale,
-      estimated_minutes: 30,
-      source: "ai_web",
-      status: "unread",
-      document_id: null,
-      availability: "pending_supplement",
-      candidate_metadata: { title: b.title, author: b.author },
-    }));
+    // 库外候选顺手查一次微信读书，命中就带上阅读链接；
+    // 明确查过但没找到时记下标记，清单里可以直接提示「微信读书暂无」
+    const wereadResults = await Promise.all(
+      tpl.books.map((b) => searchWeReadBook(b.title, b.author)),
+    );
+    const rows = tpl.books.map((b, i) => {
+      const result = wereadResults[i];
+      const checked = result.status === "not_found";
+      return {
+        reading_list_id: list.id,
+        order_index: i + 1,
+        reason: b.reason,
+        lang: locale,
+        estimated_minutes: 30,
+        source: "ai_web",
+        status: "unread",
+        document_id: null,
+        availability: "pending_supplement",
+        candidate_metadata: {
+          title: b.title,
+          author: b.author,
+          ...(result.status === "found"
+            ? {
+                weread: {
+                  bookId: result.book.bookId,
+                  readerLink: result.book.readerLink,
+                },
+              }
+            : {}),
+          ...(checked
+            ? { weread_checked: true, weread_checked_at: Date.now() }
+            : {}),
+        },
+      };
+    });
     const { error: itemErr } = await admin.from("list_items").insert(rows);
     if (itemErr) {
-      throw new ApiError(500, `写入清单项失败：${itemErr.message}`);
+      throw new ApiError(500, `写入书单条目失败：${itemErr.message}`);
     }
 
     return NextResponse.json({ theme, list });

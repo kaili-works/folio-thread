@@ -59,6 +59,12 @@ export async function getAiKey(): Promise<string> {
   return getAiConfig().key;
 }
 
+// 每个账号每天的 AI 调用上限；0 或未配置表示不限制
+export async function getAiDailyLimit(): Promise<number> {
+  const raw = Number(process.env.AI_DAILY_LIMIT_PER_USER ?? "0");
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+}
+
 export async function getWeReadKey(): Promise<string> {
   return process.env.WEREAD_API_KEY ?? "";
 }

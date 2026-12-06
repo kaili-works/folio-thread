@@ -34,7 +34,7 @@ async function callDeepSeek(
     "你是阅读规划助手。根据研究主题和用户的一句话提示，推荐一个循序渐进的阅读书目。只输出 JSON，不要任何解释。";
 
   const exclude = excludeTitles.length
-    ? `\n以下书目已在清单里，不要重复推荐：${excludeTitles.join("、")}`
+    ? `\n以下书目已在书单里，不要重复推荐：${excludeTitles.join("、")}`
     : "";
 
   const userPrompt = [
@@ -128,7 +128,7 @@ export async function POST(request: Request) {
       .order("created_at", { ascending: false })
       .limit(1);
     const list = lists?.[0];
-    if (!list) throw new ApiError(400, "还没有清单，先点「生成清单」");
+    if (!list) throw new ApiError(400, "还没有书单，先点「生成书单」");
 
     const { data: items } = await supabase
       .from("list_items")
@@ -178,10 +178,10 @@ export async function POST(request: Request) {
         503,
         key
           ? "AI 生成失败，请稍后重试"
-          : "未配置 AI_API_KEY 或 DEEPSEEK_API_KEY，无法重新生成清单（见 README 的 AI 配置）",
+          : "未配置 AI_API_KEY 或 DEEPSEEK_API_KEY，无法重新生成书单（见 README 的 AI 配置）",
       );
     }
-    // 一次最多替换 6 本，保持清单短、读得完
+    // 一次最多替换 6 本，保持书单短、读得完
     matched = matched.slice(0, 6);
 
     // 库内没有的书顺手查一次微信读书，命中就带上阅读链接
@@ -246,7 +246,7 @@ export async function PATCH(request: Request) {
     await requireUser();
     const body = await request.json();
     const listId = body?.list_id as string | undefined;
-    if (!listId) throw new ApiError(400, "缺少清单");
+    if (!listId) throw new ApiError(400, "缺少书单");
     const locale = await getRequestLocale();
 
     // 撤销：恢复被软删的旧项，并软删新插入项

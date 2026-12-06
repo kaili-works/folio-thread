@@ -5,6 +5,7 @@ import {
 } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
+import { consumeAiQuota } from "@/lib/ai-quota";
 import {
   contentHash,
   translateText,
@@ -120,6 +121,17 @@ export async function POST(request: Request) {
     });
 
     // 4. 并发翻译（失败重试 1 次，仍失败标 failed 并回退原文）
+    // 有实际翻译任务才计入 AI 配额：命中缓存、空段落与冷却中的段落都不计数
+    if (pending.length > 0) {
+      const quota = await consumeAiQuota(userClient, user.id);
+      if (!quota.allowed) {
+        return NextResponse.json(
+          { error: tApi(locale, "今日 AI 调用已达上限，请明天再试") },
+          { status: 429 },
+        );
+      }
+    }
+
     const resultMap = new Map<string, string>();
     const queue = [...pending];
 

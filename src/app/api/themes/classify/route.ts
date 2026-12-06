@@ -3,6 +3,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { getAiConfig } from "@/lib/config";
+import { consumeAiQuota } from "@/lib/ai-quota";
 import {
   DOMAIN_KEYS,
   DOMAIN_LABELS,
@@ -152,6 +153,19 @@ export async function POST() {
       description: (t.description ?? "").slice(0, 120),
       books: booksByTheme.get(t.id) ?? [],
     }));
+
+    const quota = await consumeAiQuota(supabase, user.id);
+    if (!quota.allowed) {
+      return NextResponse.json(
+        {
+          error: tApi(
+            await getRequestLocale(),
+            "今日 AI 调用已达上限，请明天再试",
+          ),
+        },
+        { status: 429 },
+      );
+    }
 
     const result = await callDeepSeek(payload);
 

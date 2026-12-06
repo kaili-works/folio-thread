@@ -35,7 +35,8 @@ export default function GuideModal({ onClose }: { onClose: () => void }) {
         <aside className="auth-brand">
           <span className="kicker">{t.guide.kicker}</span>
 
-          {page === 0 ? (
+          <div className="guide-body">
+            {page === 0 ? (
             <>
               <h1>{t.guide.startTitle}</h1>
               <p className="lead">{t.guide.startLead}</p>
@@ -69,6 +70,7 @@ export default function GuideModal({ onClose }: { onClose: () => void }) {
               </div>
             </>
           )}
+          </div>
 
           <div className="guide-pager">
             <button

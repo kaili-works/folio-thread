@@ -6,7 +6,9 @@ import type { AiSettings } from "./map";
 // 必须在每次请求里显式关闭，否则单图耗时会从半分钟膨胀到十几分钟。
 export function getMapAiSettings(): AiSettings {
   const config = getAiConfig();
-  if (!config.configured) throw new Error("ai-not-configured");
+  if (!config.configured) {
+    throw new Error("未配置 AI_API_KEY 或 DEEPSEEK_API_KEY（见 README 的 AI 配置）");
+  }
   return {
     provider: config.provider,
     key: config.key,

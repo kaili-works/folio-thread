@@ -144,11 +144,11 @@ export async function POST(request: Request) {
         503,
         key
           ? "AI 生成失败，请稍后重试"
-          : "未配置 AI_API_KEY 或 DEEPSEEK_API_KEY，无法生成清单（见 README 的 AI 配置）",
+          : "未配置 AI_API_KEY 或 DEEPSEEK_API_KEY，无法生成书单（见 README 的 AI 配置）",
       );
     }
 
-    // 首次生成本人清单，控制在 5–6 项（清单短一点，更容易读完）
+    // 首次生成本人书单，控制在 5–6 项（书单短一点，更容易读完）
     matched = matched.slice(0, 6);
 
     // 库内没有的书顺手查一次微信读书，命中就带上阅读链接（未配置 key 时全为 null）
@@ -167,7 +167,7 @@ export async function POST(request: Request) {
       .select()
       .single();
     if (listErr || !list) {
-      throw new ApiError(500, `创建清单失败：${listErr?.message ?? "未知错误"}`);
+      throw new ApiError(500, `创建书单失败：${listErr?.message ?? "未知错误"}`);
     }
 
     // 写 list_items：库内匹配上的 readable，没匹配上的 pending_supplement
@@ -204,7 +204,7 @@ export async function POST(request: Request) {
     });
 
     const { error: itemErr } = await supabase.from("list_items").insert(rows);
-    if (itemErr) throw new ApiError(500, `写入清单项失败：${itemErr.message}`);
+    if (itemErr) throw new ApiError(500, `写入书单条目失败：${itemErr.message}`);
 
     const { data: savedItems } = await supabase
       .from("list_items")
@@ -231,7 +231,7 @@ export async function POST(request: Request) {
       books.length < 3
         ? locale === "en"
           ? `Your library has only ${books.length} readable books, so the pending items below need an EPUB upload before you can read them`
-          : `你的书库只有 ${books.length} 本可读材料，清单中的待补充项需要你自行上传 EPUB 后才能阅读`
+          : `你的书库只有 ${books.length} 本可读材料，书单中的待补充项需要你自行上传 EPUB 后才能阅读`
         : null;
 
     return NextResponse.json({

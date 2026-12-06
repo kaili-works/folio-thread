@@ -30,6 +30,7 @@ export async function POST(request: Request) {
     const name = (body?.name as string | undefined)?.trim();
     const description = (body?.description as string | undefined)?.trim() ?? "";
     const dailyBudgetMinutes = Number(body?.daily_budget_minutes) || 30;
+    const entryMode = body?.entry_mode === "map" ? "map" : "minimal";
 
     if (!name) throw new ApiError(400, "主题名称不能为空");
 
@@ -41,6 +42,7 @@ export async function POST(request: Request) {
         description,
         daily_budget_minutes: dailyBudgetMinutes,
         daily_budget_weight: 1.0,
+        entry_mode: entryMode,
       })
       .select()
       .single();

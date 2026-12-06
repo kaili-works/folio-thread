@@ -6,6 +6,8 @@ import type { WeReadProgress } from "@/lib/weread";
 import { errorResponse } from "@/lib/api-response";
 
 const SYNC_INTERVAL_MS = 10 * 60 * 1000;
+// 今日包回到前台时允许更强制的刷新，但仍限制一分钟一次，避免频繁打网关
+const FORCE_INTERVAL_MS = 60 * 1000;
 
 function today() {
   const d = new Date();
@@ -22,6 +24,8 @@ export async function POST(request: Request) {
     const user = await requireUser();
     const body = await request.json().catch(() => ({}));
     const listId = body?.list_id as string | undefined;
+    const minInterval =
+      body?.force === true ? FORCE_INTERVAL_MS : SYNC_INTERVAL_MS;
 
     let listQuery = supabase
       .from("reading_lists")
@@ -41,12 +45,27 @@ export async function POST(request: Request) {
       .in("status", ["unread", "in_progress"])
       .is("deleted_at", null);
 
+    // 今日包先取出来：包里的书无论清单是否刚同步过，都必须重算当天进度
+    const { data: pack } = await supabase
+      .from("daily_packs")
+      .select("id, items")
+      .eq("user_id", user.id)
+      .eq("date", today())
+      .maybeSingle();
+
+    const packBookIds = new Set<string>();
+    for (const it of (pack?.items ?? []) as Record<string, any>[]) {
+      const id = it.weread?.bookId;
+      if (id) packBookIds.add(id);
+    }
+
     const now = Date.now();
     const targets = (items ?? []).filter((it: any) => {
       const weread = it.candidate_metadata?.weread;
       if (!weread?.bookId) return false;
+      if (packBookIds.has(weread.bookId)) return true;
       if (!weread.synced_at) return true;
-      return now - new Date(weread.synced_at).getTime() > SYNC_INTERVAL_MS;
+      return now - new Date(weread.synced_at).getTime() > minInterval;
     });
 
     let changed = 0;
@@ -87,15 +106,19 @@ export async function POST(request: Request) {
       }),
     );
 
+    // 包里可能有已完成（不在上面查询范围）或未被清单同步覆盖的书，单独补拉
+    const missingPackIds = [...packBookIds].filter(
+      (id) => !snapshots.has(id),
+    );
+    await Promise.all(
+      missingPackIds.map(async (id) => {
+        const p = await getWeReadProgress(id);
+        if (p) snapshots.set(id, p);
+      }),
+    );
+
     // 今日包是快照，按最新累计时长重算其中微信读书条目的今日进度
     let packUpdated = false;
-    const { data: pack } = await supabase
-      .from("daily_packs")
-      .select("id, items")
-      .eq("user_id", user.id)
-      .eq("date", today())
-      .maybeSingle();
-
     if (pack) {
       const now = new Date().toISOString();
       const items = ((pack.items ?? []) as Record<string, any>[]).map((it) => {
