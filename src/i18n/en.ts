@@ -396,6 +396,15 @@ export const en: Dict = {
     chooseFile: "Choose file",
     reselect: "Choose another",
     picked: (name: string, size: string) => `Selected: ${name} (${size})`,
+    pickedMany: (count: number, size: string) =>
+      `Selected ${count} files (${size})`,
+    dropHint: "You can also drop multiple EPUBs here",
+    uploadingProgress: (done: number, total: number, name: string) =>
+      `Uploading ${done}/${total}: ${name}`,
+    batchResult: (uploaded: number, duplicate: number, failed: number) =>
+      `Done: ${uploaded} imported${duplicate ? `, ${duplicate} skipped as duplicates` : ""}${failed ? `, ${failed} failed` : ""}.`,
+    batchFailedName: (name: string, error: string | number) =>
+      `${name} (${error})`,
     submit: "Upload",
     submitting: "Parsing…",
     shelfKicker: "Shelf",

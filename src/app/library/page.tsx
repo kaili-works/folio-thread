@@ -33,8 +33,20 @@ type Message =
       chapters: number | string;
       paragraphs: number | string;
     }
+  | {
+      kind: "batch";
+      uploaded: number;
+      duplicate: number;
+      failed: { name: string; error: string | number }[];
+    }
   | { kind: "uploadFailed"; error: string | number }
   | { kind: "deleteFailed"; error: string | number };
+
+function formatSize(bytes: number): string {
+  return bytes >= 1024 * 1024
+    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
 
 // 我的书库：所有登录用户共用同一套界面（上传 + 书库列表）。
 // v2 私有书库：每位用户只看到、只能操作自己的书。
@@ -45,7 +57,13 @@ export default function LibraryPage() {
   const [documents, setDocuments] = useState<Doc[]>([]);
   const [message, setMessage] = useState<Message | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [queue, setQueue] = useState<{
+    total: number;
+    done: number;
+    current: string;
+  } | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const [coverUrls, setCoverUrls] = useState<Record<string, string>>({});
   const [pendingBooks, setPendingBooks] = useState<PendingBook[]>([]);
   // 首屏数据到齐前不渲染空状态，避免“先空后满”的闪烁
@@ -139,42 +157,98 @@ export default function LibraryPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function handleUpload(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setMessage(null);
-    const form = e.currentTarget;
-    const fileInput = form.elements.namedItem("file") as HTMLInputElement;
-    const file = fileInput?.files?.[0];
-    if (!file) {
+  async function uploadFiles(files: File[]) {
+    const epubs = files.filter((file) =>
+      file.name.toLowerCase().endsWith(".epub"),
+    );
+    if (epubs.length === 0) {
       setMessage({ kind: "pickFile" });
       return;
     }
+
+    setMessage(null);
     setUploading(true);
-    const fd = new FormData();
-    fd.append("file", file);
-    const res = await fetch("/api/documents", { method: "POST", body: fd });
-    const json = await res.json().catch(() => ({}));
-    setUploading(false);
-    if (res.ok) {
-      if (json.duplicate) {
-        setMessage({ kind: "duplicate", title: json.document?.title ?? "" });
-      } else {
-        setMessage({
-          kind: "uploaded",
-          title: json.document?.title ?? "",
-          chapters: json.chapter_count ?? "?",
-          paragraphs: json.paragraph_count ?? "?",
+    let uploaded = 0;
+    let duplicate = 0;
+    let lastSuccess: {
+      title: string;
+      chapters: number | string;
+      paragraphs: number | string;
+    } | null = null;
+    const failed: { name: string; error: string | number }[] = [];
+
+    // 顺序上传：避免同时解析多本大书把浏览器与 Supabase 打满
+    for (let i = 0; i < epubs.length; i += 1) {
+      const file = epubs[i];
+      setQueue({ total: epubs.length, done: i + 1, current: file.name });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 120_000);
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/documents", {
+          method: "POST",
+          body: fd,
+          signal: controller.signal,
         });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          failed.push({ name: file.name, error: json.error ?? res.status });
+          continue;
+        }
+        if (json.duplicate) {
+          duplicate += 1;
+        } else {
+          uploaded += 1;
+          lastSuccess = {
+            title: json.document?.title ?? file.name,
+            chapters: json.chapter_count ?? "?",
+            paragraphs: json.paragraph_count ?? "?",
+          };
+        }
+      } catch (e) {
+        failed.push({ name: file.name, error: (e as Error).message });
+      } finally {
+        clearTimeout(timer);
       }
-      form.reset();
-      setSelectedFile(null);
-      if (userId) {
-        loadDocuments(userId);
-        loadPending();
-      }
-    } else {
-      setMessage({ kind: "uploadFailed", error: json.error ?? res.status });
     }
+
+    setQueue(null);
+    setUploading(false);
+    setSelectedFiles([]);
+
+    if (
+      epubs.length === 1 &&
+      failed.length === 0 &&
+      duplicate === 0 &&
+      lastSuccess
+    ) {
+      setMessage({ kind: "uploaded", ...lastSuccess });
+    } else {
+      setMessage({ kind: "batch", uploaded, duplicate, failed });
+    }
+    if (userId) {
+      loadDocuments(userId);
+      loadPending();
+    }
+  }
+
+  async function handleUpload(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fileInput = e.currentTarget.elements.namedItem(
+      "file",
+    ) as HTMLInputElement;
+    const fromInput = fileInput?.files ? Array.from(fileInput.files) : [];
+    await uploadFiles(fromInput.length > 0 ? fromInput : selectedFiles);
+  }
+
+  function handleDrop(e: React.DragEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setDragOver(false);
+    if (uploading) return;
+    const files = Array.from(e.dataTransfer.files ?? []);
+    setSelectedFiles(files);
+    void uploadFiles(files);
   }
 
   async function handleDelete(docId: string) {
@@ -209,16 +283,28 @@ export default function LibraryPage() {
               message.chapters,
               message.paragraphs,
             )
-          : message.kind === "uploadFailed"
-            ? t.library.uploadFailed(message.error)
-            : t.library.deleteFailed(message.error);
-  const messageOk = message?.kind === "duplicate" || message?.kind === "uploaded";
-
-  const fileSize = selectedFile
-    ? selectedFile.size >= 1024 * 1024
-      ? `${(selectedFile.size / 1024 / 1024).toFixed(1)} MB`
-      : `${Math.max(1, Math.round(selectedFile.size / 1024))} KB`
-    : "";
+          : message.kind === "batch"
+            ? t.library.batchResult(
+                message.uploaded,
+                message.duplicate,
+                message.failed.length,
+              ) +
+              (message.failed.length > 0
+                ? " " +
+                  message.failed
+                    .slice(0, 3)
+                    .map((item) =>
+                      t.library.batchFailedName(item.name, item.error),
+                    )
+                    .join(" · ")
+                : "")
+            : message.kind === "uploadFailed"
+              ? t.library.uploadFailed(message.error)
+              : t.library.deleteFailed(message.error);
+  const messageOk =
+    message?.kind === "duplicate" ||
+    message?.kind === "uploaded" ||
+    (message?.kind === "batch" && message.failed.length === 0);
 
   return (
     <>
@@ -276,14 +362,47 @@ export default function LibraryPage() {
         )}
 
         {showUpload && (
-          <form onSubmit={handleUpload} className="drop lib-upload">
+          <form
+            onSubmit={handleUpload}
+            className={`drop lib-upload${dragOver ? " drag" : ""}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!uploading) setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={handleDrop}
+          >
             <div className="ico">EPUB</div>
             <div className="txt">
-              <p>{uploading ? t.library.uploading : t.library.uploadTitle}</p>
+              <p>
+                {queue
+                  ? t.library.uploadingProgress(
+                      queue.done,
+                      queue.total,
+                      queue.current,
+                    )
+                  : uploading
+                    ? t.library.uploading
+                    : t.library.uploadTitle}
+              </p>
               <small>{t.library.uploadLead}</small>
-              {selectedFile && (
+              <small>{t.library.dropHint}</small>
+              {selectedFiles.length === 1 && (
                 <small className="picked">
-                  {t.library.picked(selectedFile.name, fileSize)}
+                  {t.library.picked(
+                    selectedFiles[0].name,
+                    formatSize(selectedFiles[0].size),
+                  )}
+                </small>
+              )}
+              {selectedFiles.length > 1 && (
+                <small className="picked">
+                  {t.library.pickedMany(
+                    selectedFiles.length,
+                    formatSize(
+                      selectedFiles.reduce((sum, file) => sum + file.size, 0),
+                    ),
+                  )}
                 </small>
               )}
               <small>{t.library.uploadPrivacy}</small>
@@ -293,11 +412,15 @@ export default function LibraryPage() {
               name="file"
               id="epub-file"
               accept=".epub"
-              required
-              onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+              multiple
+              onChange={(e) =>
+                setSelectedFiles(Array.from(e.target.files ?? []))
+              }
             />
             <label className="btn-line" htmlFor="epub-file">
-              {selectedFile ? t.library.reselect : t.library.chooseFile}
+              {selectedFiles.length > 0
+                ? t.library.reselect
+                : t.library.chooseFile}
             </label>
             <button type="submit" disabled={uploading}>
               {uploading ? t.library.submitting : t.library.submit}
