@@ -64,7 +64,9 @@ The theme used here is “Embodied AI”. Demo data is mocked locally and belong
 3. Open **Storage** and create a **private** bucket named exactly `shared`.
 4. Open **Authentication → Providers → Email** and turn off **Confirm email** (otherwise new accounts cannot sign in right away).
 
-> **Upgrading an existing install**: run any migrations under `database/` that you haven't applied yet, in numeric order. Going from 0.3.x to 0.4.0 needs `0011_themes_entry_map.sql`, `0012_themes_entry_mode.sql`, `0013_theme_domain_keys.sql` and `0014_ai_usage_daily.sql`; then run `notify pgrst, 'reload schema';`. A fresh install only needs `init.sql`.
+> **Upgrading an existing install**: run any migrations under `database/` that you haven't applied yet, in numeric order. Going from 0.3.x to 0.4.0 needs `0011_themes_entry_map.sql`, `0012_themes_entry_mode.sql`, `0013_theme_domain_keys.sql` and `0014_ai_usage_daily.sql`; going from 0.4.x to 0.5.0 needs `0015_ai_usage_quota_rpc.sql`. Then run `notify pgrst, 'reload schema';`. A fresh install only needs `init.sql`.
+>
+> `0015` is only required if you set `AI_DAILY_LIMIT_PER_USER`. Without it the app still works, but the daily quota is skipped and a warning is logged; `npm run doctor` will point it out.
 
 ### 2. Configure environment variables
 
@@ -96,7 +98,7 @@ To try it on a phone or tablet, open `http://<your-ip>:3000` over the same LAN o
 ### 4. Self-check
 
 ```bash
-npm run doctor                      # env vars + 15 core tables + key columns
+npm run doctor                      # env vars + core tables + key columns + quota function
 curl "localhost:3000/api/health?db=1"   # run again while the app is up
 ```
 
