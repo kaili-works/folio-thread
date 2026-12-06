@@ -5793,8 +5793,10 @@ body:has(.auth-split) {
 /* ---- 指南：沿用登录页左侧的深绿品牌风格 ---- */
 .guide-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(560px, calc(100vw - 32px));
-  max-height: calc(100vh - 40px);
+  height: min(680px, calc(100vh - 40px));
   overflow: auto;
   border-radius: 18px;
   background: #2f3a30;
@@ -5892,12 +5894,27 @@ body:has(.auth-split) {
   font-size: 12px;
 }
 
+/* 指南第三页：正式版差异的部署链接 */
+.guide-diff-link {
+  align-self: flex-start;
+  margin-top: 18px;
+  color: #cbd9c1;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.guide-diff-link:hover {
+  color: #f8f8ef;
+}
+
 /* 指南分页：底部「上一步 / 下一步」与页码点 */
 .guide-card .auth-brand {
   display: flex;
+  flex: 1;
   flex-direction: column;
   justify-content: flex-start;
-  min-height: 500px;
+  min-height: 0;
 }
 
 /* 内容压在叶脉装饰之上，避免分页按钮被线条穿过 */
@@ -5914,13 +5931,20 @@ body:has(.auth-split) {
   margin-top: 22px;
 }
 
-.guide-pager {
+.guide-card .auth-brand > .guide-pager {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: auto;
-  padding-top: 24px;
+  margin-top: 0;
+  padding-top: 18px;
+}
+
+.guide-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .guide-pager button {
@@ -5971,6 +5995,12 @@ body:has(.auth-split) {
 
 .guide-pager-dots i.on {
   background: #f8f8ef;
+}
+
+@media (max-width: 640px) {
+  .guide-card {
+    height: calc(100vh - 40px);
+  }
 }
 
 /* 引导保留叶脉插图后，给内容留出高度 */

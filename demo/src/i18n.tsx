@@ -130,6 +130,11 @@ export interface DemoCopy {
   guideReaderTitle: string;
   guideReaderLead: string;
   guideReaderTips: { label: string; text: string }[];
+  guideDiffTab: string;
+  guideDiffTitle: string;
+  guideDiffLead: string;
+  guideDiffItems: { label: string; text: string }[];
+  guideDiffCta: string;
   marketKicker: string;
   marketTitle: string;
   marketBody: string;
@@ -389,7 +394,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     ],
     guideReaderTitle: "阅读器使用小贴士",
     guideReaderLead:
-      "三步走完之后，日常阅读都在阅读器里完成：默认停在今日份额，翻译、听书、进度和笔记随读随记。",
+      "这几步走完之后，日常阅读都在阅读器里完成：默认停在今日份额，翻译、听书、进度和笔记随读随记。",
     guideReaderTips: [
       {
         label: "今日份额",
@@ -408,6 +413,29 @@ const demoCopy: Record<Locale, DemoCopy> = {
         text: "点击正文段落即可写批注；笔记汇总在「笔记」页。",
       },
     ],
+    guideDiffTab: "正式版差异 →",
+    guideDiffTitle: "长期读，用正式版",
+    guideDiffLead:
+      "体验版是浏览器预览；需要账号、同步和完整推荐时，自部署正式版。",
+    guideDiffItems: [
+      {
+        label: "账号与多设备同步",
+        text: "正式版用邮箱登录，主题、书单、笔记和进度存在自己的 Supabase，换设备也能继续。",
+      },
+      {
+        label: "微信读书与服务端听书",
+        text: "正式版可选微信读书链接，并支持云端音色；体验版只有浏览器语音。",
+      },
+      {
+        label: "更完整的推荐",
+        text: "正式版从 10–12 本全局候选里选书，每路 2–3 本，自动去重、重新规划并附延伸阅读；也能用「极简书单」一步出书单。",
+      },
+      {
+        label: "复盘、离线与书库",
+        text: "正式版有阅读时长、领域复盘、PWA 离线，单书上传也不限 20 MB。",
+      },
+    ],
+    guideDiffCta: "查看正式版部署说明 →",
     marketKicker: "灵感地图",
     marketTitle: "阅读地图示例",
     marketBody: "6 张示例地图：给每种阅读需求提供不同的路线。",
@@ -669,7 +697,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     ],
     guideReaderTitle: "Reader tips",
     guideReaderLead:
-      "After these three steps, everyday reading happens in the reader: it opens on today's portion, with translation, audio, progress and notes along the way.",
+      "After these steps, everyday reading happens in the reader: it opens on today's portion, with translation, audio, progress and notes along the way.",
     guideReaderTips: [
       {
         label: "Today's portion",
@@ -688,6 +716,29 @@ const demoCopy: Record<Locale, DemoCopy> = {
         text: "Click a paragraph to write a note; notes are collected on the Notes page.",
       },
     ],
+    guideDiffTab: "Full version →",
+    guideDiffTitle: "Use the full version for daily reading",
+    guideDiffLead:
+      "A browser-only preview. Self-host the full version for accounts, sync and the complete pipeline.",
+    guideDiffItems: [
+      {
+        label: "Accounts and multi-device sync",
+        text: "Email sign-in; themes, book lists, notes and progress live in your own Supabase and follow you across devices.",
+      },
+      {
+        label: "WeRead and server-side audio",
+        text: "Optional WeRead links and cloud voices; the demo only has the browser voice.",
+      },
+      {
+        label: "Full recommendation pipeline",
+        text: "A 10–12 book global pool, 2–3 books per route, alias dedupe, auto-replan and further reading; Quick list is also available.",
+      },
+      {
+        label: "Review, offline and library",
+        text: "Reading time, domain review, an offline PWA, and no 20 MB per-book limit.",
+      },
+    ],
+    guideDiffCta: "See the full-version setup →",
     marketKicker: "Inspiration maps",
     marketTitle: "Reading map examples",
     marketBody: "Six sample maps: a different route for each kind of reading need.",

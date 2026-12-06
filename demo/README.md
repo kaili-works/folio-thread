@@ -5,11 +5,13 @@ English · [简体中文](README.zh-CN.md)
 A browser-only preview of [FolioThread](https://github.com/kaili-works/folio-thread): no account,
 no server, no installation. Open <https://kaili-works.github.io/folio-thread/>.
 
-Everything you create stays in this browser. AI actions — adjusting a list, translating a chapter —
-use your own DeepSeek or OpenAI key, kept in the current tab only. The first visit opens in English
-with a short guide. Themes start empty: copy one of the three preset lists from the book-list market.
-Uploaded EPUBs are matched to list books by title and can be bound manually. Only *The Man of the
-Crowd* ships with sample text; other books need your own EPUB.
+Everything you create stays in this browser. AI actions — adjusting a book list, translating a
+chapter — use your own DeepSeek or OpenAI key, kept in the current tab only. The first visit opens in
+English with a short guide. Themes start empty: open one of the six inspiration maps and pick books
+along its routes. The demo deliberately keeps the reading-map flow only; the full version also offers
+Quick list, which returns a book list in one step. Uploaded EPUBs are matched to list books by title
+and can be bound manually. Only *The Man of the Crowd* ships with sample text; other books need your
+own EPUB.
 
 ## What's different from the full version
 
@@ -18,6 +20,8 @@ Crowd* ships with sample text; other books need your own EPUB.
 | Where data lives | IndexedDB in this browser | Your own Supabase project, per account |
 | Sign-in and sync | None | Email sign-in, multi-device |
 | AI calls | Browser → DeepSeek / OpenAI directly, with your key | Server-side key, all calls through API routes |
+| Book-list generation | Reading map only: routes → pick books | Reading map, or Quick list in one step |
+| Recommendation pipeline | Each route picks 3 books directly from a 5-book shelf; no auto-replan or further reading | Books are chosen from a 10–12 book global pool; 2–3 per route; alias dedupe, auto-replan and further reading |
 | WeRead | Not included | Optional integration |
 | Audio | Browser speech synthesis only | Azure → local edge-tts → Baidu → browser |
 | Statistics | Progress and notes from local data | Reading time, budget gap, 30-day trend |
@@ -25,6 +29,9 @@ Crowd* ships with sample text; other books need your own EPUB.
 | PWA / offline | Not included | Installable, offline shell |
 | EPUB size | 20 MB per book | No such limit |
 | Persistence | Clearing site data erases everything | Stored in your database |
+
+Because the recommendation pipeline differs, the same theme can produce a different map and book
+list in the demo and the full version.
 
 If you want accounts, sync, WeRead links or server-side audio, self-host the full version:
 <https://github.com/kaili-works/folio-thread> (default branch `open-source`). Its README covers the
