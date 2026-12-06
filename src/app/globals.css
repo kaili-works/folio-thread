@@ -5271,6 +5271,11 @@ body:has(.auth-split) {
   background: var(--ft-paper);
 }
 
+.lib-upload.drag {
+  border-color: var(--ft-green);
+  background: var(--ft-green-soft-2);
+}
+
 .lib-upload .ico {
   width: 44px;
   height: 58px;

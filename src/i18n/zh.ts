@@ -368,6 +368,15 @@ export const zh = {
     chooseFile: "选择文件",
     reselect: "重新选择",
     picked: (name: string, size: string) => `已选择：${name}（${size}）`,
+    pickedMany: (count: number, size: string) =>
+      `已选择 ${count} 个文件（${size}）`,
+    dropHint: "也可以把多个 EPUB 直接拖到这里",
+    uploadingProgress: (done: number, total: number, name: string) =>
+      `正在上传 ${done}/${total}：${name}`,
+    batchResult: (uploaded: number, duplicate: number, failed: number) =>
+      `上传完成：成功 ${uploaded} 本${duplicate ? `，跳过重复 ${duplicate} 本` : ""}${failed ? `，失败 ${failed} 本` : ""}。`,
+    batchFailedName: (name: string, error: string | number) =>
+      `${name}（${error}）`,
     submit: "上传",
     submitting: "解析中…",
     shelfKicker: "书库",
