@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
@@ -16,7 +17,7 @@ export const runtime = "nodejs";
 const MAX_CHARS = 800;
 
 // 前端据此决定用云端语音还是浏览器内置语音；lang 决定筛选中文还是英文音色
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   const lang =
     new URL(request.url).searchParams.get("lang") === "en" ? "en" : "zh";
   const provider = await resolveTtsProvider();
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
   });
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const user = await requireUser();
     const locale = await getRequestLocale();
@@ -81,3 +82,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status });
   }
 }
+
+export const GET = withRequestLog("tts", handleGET);
+export const POST = withRequestLog("tts", handlePOST);

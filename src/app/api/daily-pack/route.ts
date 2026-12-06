@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -14,7 +15,7 @@ function today() {
 
 // 获取今天的每日包；当天还没有时按清单与预算直接生成并生效，
 // 这样跨过零点后打开页面就是新一天的包，不需要手动点「生成」
-export async function GET() {
+async function handleGET() {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -36,7 +37,7 @@ export async function GET() {
 }
 
 // 手动重新生成今天的每日包（直接生效）
-export async function POST() {
+async function handlePOST() {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -50,7 +51,7 @@ export async function POST() {
 }
 
 // 确认每日包（draft -> confirmed）
-export async function PATCH() {
+async function handlePATCH() {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -69,3 +70,7 @@ export async function PATCH() {
     return errorResponse(e);
   }
 }
+
+export const GET = withRequestLog("daily-pack", handleGET);
+export const POST = withRequestLog("daily-pack", handlePOST);
+export const PATCH = withRequestLog("daily-pack", handlePATCH);

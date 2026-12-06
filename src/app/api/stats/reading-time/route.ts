@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, assertDocumentOwner, requireUser } from "@/lib/auth";
@@ -18,7 +19,7 @@ function ymd(d: Date) {
 
 // 时长聚合：今日实际（阅读 / 听书分开）、今日预算、最近 N 天趋势、按书拆分。
 // 「今天」以服务端本地日期为准，与 daily_packs 写入时用的是同一套日期。
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -106,7 +107,7 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -142,3 +143,6 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const GET = withRequestLog("stats/reading-time", handleGET);
+export const POST = withRequestLog("stats/reading-time", handlePOST);

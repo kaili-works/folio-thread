@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -21,7 +22,7 @@ function extractDocumentId(path: string, userId: string): string | null {
 
 // 为一组 Storage 路径生成短时签名 URL（私有 bucket 访问）。
 // 只签当前用户自己书库内的文件，路径不属于本人则静默跳过。
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const admin = createAdminSupabase();
   try {
     const user = await requireUser();
@@ -60,3 +61,5 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const POST = withRequestLog("storage/sign", handlePOST);

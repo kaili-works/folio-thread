@@ -1,10 +1,11 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
 
 // 列出当前用户的全部主题
-export async function GET() {
+async function handleGET() {
   const supabase = await createServerSupabase();
   try {
     await requireUser();
@@ -21,7 +22,7 @@ export async function GET() {
 }
 
 // 创建主题
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -56,3 +57,6 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const GET = withRequestLog("themes", handleGET);
+export const POST = withRequestLog("themes", handlePOST);

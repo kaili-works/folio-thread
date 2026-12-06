@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { errorResponse } from "@/lib/api-response";
 const BUCKET = "shared";
 
 // 删除账号：先清理 Storage（users/{uid}/ 与历史路径），再删业务数据，最后删 auth 用户。
-export async function DELETE() {
+async function handleDELETE() {
   try {
     const user = await requireUser();
     const admin = createAdminSupabase();
@@ -52,3 +53,5 @@ export async function DELETE() {
     return errorResponse(e);
   }
 }
+
+export const DELETE = withRequestLog("account", handleDELETE);

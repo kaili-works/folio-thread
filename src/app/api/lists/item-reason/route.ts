@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -9,7 +10,7 @@ import { errorResponse } from "@/lib/api-response";
 import { tApi } from "@/lib/api-messages";
 
 // 按当前界面语言重写某条书单条目的推荐理由，书不变，只换文案
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -119,3 +120,5 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const POST = withRequestLog("lists/item-reason", handlePOST);

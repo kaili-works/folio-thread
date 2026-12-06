@@ -1,10 +1,11 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
 
 // 更新当前用户阅读速度（字/分钟）
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   try {
     const user = await requireUser();
     const body = await request.json();
@@ -31,3 +32,5 @@ export async function PATCH(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const PATCH = withRequestLog("profile", handlePATCH);

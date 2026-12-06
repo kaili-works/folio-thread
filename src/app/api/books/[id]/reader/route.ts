@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/server";
 import { ApiError, assertDocumentOwner, requireUser } from "@/lib/auth";
@@ -17,7 +18,7 @@ function today() {
 // 阅读器聚合接口：一次请求返回书籍、章节目录、今日切片与指定章节的正文/批注/完成状态。
 // 移动端原先在浏览器里直连 Supabase 发多次请求，弱网下首屏要等很久；
 // 改由服务端聚合后，手机只需经 Tailscale 访问应用本身一次。
-export async function GET(request: Request, { params }: Context) {
+async function handleGET(request: Request, { params }: Context) {
   const { id } = await params;
   const admin = createAdminSupabase();
   try {
@@ -146,3 +147,5 @@ export async function GET(request: Request, { params }: Context) {
     return errorResponse(e);
   }
 }
+
+export const GET = withRequestLog("books/[id]/reader", handleGET);

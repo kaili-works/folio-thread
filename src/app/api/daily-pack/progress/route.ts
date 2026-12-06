@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -14,7 +15,7 @@ function today() {
 }
 
 // 手动记录「今天在这本书上读了多少分钟」（接口读不到阅读时长时的兜底）
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -77,3 +78,5 @@ export async function POST(req: Request) {
     return errorResponse(e);
   }
 }
+
+export const POST = withRequestLog("daily-pack/progress", handlePOST);

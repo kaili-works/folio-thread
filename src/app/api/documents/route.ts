@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { createAdminSupabase, createServerSupabase } from "@/lib/supabase/server";
@@ -12,7 +13,7 @@ const PARSE_VERSION = 1;
 const BUCKET = "shared";
 
 // 书库列表（仅本人书库；RLS + 显式 owner 过滤双重保护）
-export async function GET() {
+async function handleGET() {
   try {
     const user = await requireUser();
     const supabase = await createServerSupabase();
@@ -30,7 +31,7 @@ export async function GET() {
 }
 
 // 上传并解析 EPUB 到本人私有书库（所有登录用户可用）
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const admin = createAdminSupabase();
   let basePath: string | null = null;
   let docId: string | null = null;
@@ -191,3 +192,6 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const GET = withRequestLog("documents", handleGET);
+export const POST = withRequestLog("documents", handlePOST);
