@@ -13,6 +13,8 @@
     "verify:full": "node scripts/verify.mjs --build",
     "test": "vitest run",
     "test:watch": "vitest",
+    "eval": "node tests/eval/eval-maps.mjs",
+    "eval:review": "node tests/eval/eval-review.mjs",
     "db:init": "node scripts/build-init-sql.mjs",
     "doctor": "node scripts/check-env.mjs --db",
     "scan:copy": "node scripts/scan-copy.mjs",
@@ -31,6 +33,7 @@
     "@types/node": "^20.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "tsx": "^4.19.0",
     "typescript": "^5.5.4",
     "vitest": "^3.2.7"

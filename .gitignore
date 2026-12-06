@@ -33,6 +33,9 @@ next-env.d.ts
 app.log
 *.log
 
+# 评测输出（含模型生成内容，不入库）
+/tests/eval/results/
+
 # 与主应用无关的设计稿与素材
 /design-preview/
 /三联画生成/
