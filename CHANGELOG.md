@@ -2,6 +2,26 @@
 
 本文件记录 FolioThread 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.5.0] - 2026-12-06
+
+测试、配额正确性与可观测性基线。
+
+### 新增
+
+- **单元测试**：引入 Vitest，覆盖阅读地图纯函数（`parseJsonReply`、`collectExtras`）、API 错误文案与 AI 配额降级分支；CI 新增独立的 `unit` job。
+- **结构化日志**：`/api/*` 统一注入 `requestId`，并通过响应头 `x-request-id` 返回；每条请求记录方法、路由、状态码、耗时与脱敏后的用户哈希，所有接口错误都会输出一条 JSON 日志。
+- **健康检查**：`/api/health` 返回版本号与 commit；`?db=1` 增加关键列检查与 AI / 微信读书配置状态，缺列只作为 `warnings` 返回，不再让容器判定为 unhealthy。
+- **评测脚本入库**：阅读地图评测与评审表导出迁到 `tests/eval/`，新增 `npm run eval` 与 `npm run eval:review`；`EVAL_DRY=1` 可只校验评测集而不调用模型。
+
+### 修复
+
+- **AI 每日配额并发**：原来的「读取计数后写回」在并发请求下会少扣或超发；改为数据库函数 `consume_ai_quota` 原子自增（新增 `0015_ai_usage_quota_rpc.sql`）。
+- **部署自检**：`npm run doctor` 增加配额函数探测；设置了 `AI_DAILY_LIMIT_PER_USER` 但缺少迁移时会明确报错。
+
+### 升级
+
+- 已有的 0.4.x 部署如果使用 `AI_DAILY_LIMIT_PER_USER`，请执行 `database/0015_ai_usage_quota_rpc.sql`，然后运行 `notify pgrst, 'reload schema';`。未设置每日上限时可跳过，应用会放行并在日志中提示。
+
 ## [0.4.0] - 2026-12-06
 
 阅读地图、灵感地图双模式与「书单」术语统一。

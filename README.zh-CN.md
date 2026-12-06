@@ -64,7 +64,9 @@
 3. 打开 **Storage**，新建一个 **私有** bucket，名字必须是 `shared`。
 4. 打开 **Authentication → Providers → Email**，关闭 **Confirm email**（否则注册后无法直接登录）。
 
-> **已有环境升级**：按编号顺序执行 `database/` 中尚未执行的迁移；从 0.3.x 升到 0.4.0 需要 `0011_themes_entry_map.sql`、`0012_themes_entry_mode.sql`、`0013_theme_domain_keys.sql` 与 `0014_ai_usage_daily.sql`，之后执行 `notify pgrst, 'reload schema';`。新库直接用 `init.sql` 即可。
+> **已有环境升级**：按编号顺序执行 `database/` 中尚未执行的迁移；从 0.3.x 升到 0.4.0 需要 `0011_themes_entry_map.sql`、`0012_themes_entry_mode.sql`、`0013_theme_domain_keys.sql` 与 `0014_ai_usage_daily.sql`，从 0.4.x 升到 0.5.0 需要 `0015_ai_usage_quota_rpc.sql`，之后执行 `notify pgrst, 'reload schema';`。新库直接用 `init.sql` 即可。
+>
+> `0015` 只在设置了 `AI_DAILY_LIMIT_PER_USER` 时才必需。未执行时应用仍可正常使用，但会跳过每日配额并输出告警，`npm run doctor` 会提示。
 
 ### 2. 配置环境变量
 
@@ -96,11 +98,11 @@ npm run dev
 ### 4. 自检
 
 ```bash
-npm run doctor                      # 环境变量 + 15 张核心表 + 关键列
+npm run doctor                      # 环境变量 + 15 张核心表 + 关键列 + 配额函数
 curl "localhost:3000/api/health?db=1"   # 页面运行后再查一次
 ```
 
-`npm run doctor` 会明确告诉你缺哪个变量、缺哪张表或列；缺表/缺列时回到第 1 步执行 `init.sql`，或按提示执行对应迁移。
+`npm run doctor` 会明确告诉你缺哪个变量、表、列或配额函数；缺表/缺列时回到第 1 步执行 `init.sql`，或按提示执行对应迁移。
 
 ## Docker
 
