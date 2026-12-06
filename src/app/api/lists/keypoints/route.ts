@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -81,7 +82,7 @@ async function callDeepSeek(books: BookPayload[], locale: Locale) {
     .filter((r) => Number.isFinite(r.i) && r.points.length > 0);
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -195,3 +196,5 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const POST = withRequestLog("lists/keypoints", handlePOST);

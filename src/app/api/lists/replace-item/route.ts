@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -82,7 +83,7 @@ async function recommendOne(params: {
 }
 
 // 换一本：为书单里的某一项重新推荐一本书，原位替换，顺序不变
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -202,3 +203,5 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const POST = withRequestLog("lists/replace-item", handlePOST);

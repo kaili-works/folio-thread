@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -6,7 +7,7 @@ import { errorResponse } from "@/lib/api-response";
 import { getRequestLocale } from "@/lib/request-locale";
 
 // 统计：主题进度 / 书目数量 / 完成字数（只做这三项）。
-export async function GET() {
+async function handleGET() {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -278,3 +279,5 @@ export async function GET() {
     return errorResponse(e);
   }
 }
+
+export const GET = withRequestLog("stats", handleGET);

@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -64,7 +65,7 @@ function exampleMapToEntryMap(
 }
 
 // 第三步：把用户在阅读地图里勾选的书落成一份书单。
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -284,3 +285,5 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const POST = withRequestLog("lists/from-picks", handlePOST);

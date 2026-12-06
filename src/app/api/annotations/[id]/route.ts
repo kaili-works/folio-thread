@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -8,7 +9,7 @@ const COLORS = ["yellow", "blue", "green"];
 type Context = { params: Promise<{ id: string }> };
 
 // 编辑笔记（评论 / 颜色）
-export async function PATCH(req: Request, { params }: Context) {
+async function handlePATCH(req: Request, { params }: Context) {
   const { id } = await params;
   const supabase = await createServerSupabase();
   try {
@@ -43,7 +44,7 @@ export async function PATCH(req: Request, { params }: Context) {
 }
 
 // 删除笔记
-export async function DELETE(_req: Request, { params }: Context) {
+async function handleDELETE(_req: Request, { params }: Context) {
   const { id } = await params;
   const supabase = await createServerSupabase();
   try {
@@ -58,3 +59,6 @@ export async function DELETE(_req: Request, { params }: Context) {
     return errorResponse(e);
   }
 }
+
+export const PATCH = withRequestLog("annotations/[id]", handlePATCH);
+export const DELETE = withRequestLog("annotations/[id]", handleDELETE);

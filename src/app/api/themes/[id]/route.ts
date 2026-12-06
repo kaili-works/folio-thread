@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { errorResponse } from "@/lib/api-response";
 type Context = { params: Promise<{ id: string }> };
 
 // 编辑主题
-export async function PATCH(req: Request, { params }: Context) {
+async function handlePATCH(req: Request, { params }: Context) {
   const { id } = await params;
   const supabase = await createServerSupabase();
   try {
@@ -71,7 +72,7 @@ export async function PATCH(req: Request, { params }: Context) {
 }
 
 // 删除主题（级联删除其清单和清单项）
-export async function DELETE(_req: Request, { params }: Context) {
+async function handleDELETE(_req: Request, { params }: Context) {
   const { id } = await params;
   const supabase = await createServerSupabase();
   try {
@@ -86,3 +87,6 @@ export async function DELETE(_req: Request, { params }: Context) {
     return errorResponse(e);
   }
 }
+
+export const PATCH = withRequestLog("themes/[id]", handlePATCH);
+export const DELETE = withRequestLog("themes/[id]", handleDELETE);

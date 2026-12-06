@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -8,7 +9,7 @@ import { errorResponse } from "@/lib/api-response";
 const RETRY_AFTER_MS = 24 * 60 * 60 * 1000;
 
 // 给书单里「待补充」的书补查微信读书：命中写阅读链接，没命中写查询标记
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const supabase = await createServerSupabase();
   try {
     await requireUser();
@@ -90,3 +91,5 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const POST = withRequestLog("lists/weread-enrich", handlePOST);

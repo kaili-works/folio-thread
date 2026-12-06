@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createAdminSupabase, createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, assertDocumentOwner, requireUser } from "@/lib/auth";
@@ -11,7 +12,7 @@ const BUCKET = "shared";
 type Context = { params: Promise<{ id: string }> };
 
 // 书籍详情（仅所有者可读），附带章节与段落统计
-export async function GET(_req: Request, { params }: Context) {
+async function handleGET(_req: Request, { params }: Context) {
   const { id } = await params;
   try {
     const user = await requireUser();
@@ -33,7 +34,7 @@ export async function GET(_req: Request, { params }: Context) {
 }
 
 // 编辑本人书籍的元数据
-export async function PATCH(req: Request, { params }: Context) {
+async function handlePATCH(req: Request, { params }: Context) {
   const { id } = await params;
   const admin = createAdminSupabase();
   try {
@@ -74,7 +75,7 @@ export async function PATCH(req: Request, { params }: Context) {
 }
 
 // 删除本人书籍：先删 Storage 文件，再删 documents（子表由外键级联删除）
-export async function DELETE(_req: Request, { params }: Context) {
+async function handleDELETE(_req: Request, { params }: Context) {
   const { id } = await params;
   const admin = createAdminSupabase();
   try {
@@ -120,3 +121,7 @@ export async function DELETE(_req: Request, { params }: Context) {
     return errorResponse(e);
   }
 }
+
+export const GET = withRequestLog("documents/[id]", handleGET);
+export const PATCH = withRequestLog("documents/[id]", handlePATCH);
+export const DELETE = withRequestLog("documents/[id]", handleDELETE);

@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { ApiError, requireUser } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
@@ -30,7 +31,7 @@ function pick<T>(arr: T[]): T {
 }
 
 // AI 随机生成一份「主题 + 书单」预览，用户可再点「使用此书单」保存为自己的主题
-export async function POST() {
+async function handlePOST() {
   try {
     const user = await requireUser();
     if (!rateLimit(`market-random:${user.id}`, 10, 60_000)) {
@@ -133,3 +134,5 @@ export async function POST() {
     return errorResponse(e);
   }
 }
+
+export const POST = withRequestLog("market/random", handlePOST);

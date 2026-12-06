@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -6,7 +7,7 @@ import { errorResponse } from "@/lib/api-response";
 const COLORS = ["yellow", "blue", "green"];
 
 // 查询某本书当前用户的全部笔记（RLS 自动限定 user_id）
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   const supabase = await createServerSupabase();
   try {
     await requireUser();
@@ -31,7 +32,7 @@ export async function GET(request: Request) {
 }
 
 // 创建笔记：整段标记 + 评论
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -80,3 +81,6 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const GET = withRequestLog("annotations", handleGET);
+export const POST = withRequestLog("annotations", handlePOST);

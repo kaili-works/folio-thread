@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -11,7 +12,7 @@ import { errorResponse } from "@/lib/api-response";
 import { searchWeReadBook } from "@/lib/weread";
 
 // 列出灵感地图的预置模板（按界面语言返回）
-export async function GET() {
+async function handleGET() {
   try {
     await requireUser();
     const locale = await getRequestLocale();
@@ -23,7 +24,7 @@ export async function GET() {
 
 // 克隆某个模板：创建同名主题 + 草稿书单（库外候选，待刷新匹配）
 // 也接受 AI 随机生成的 template（此时没有 template_id）
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const user = await requireUser();
     const locale = await getRequestLocale();
@@ -141,3 +142,6 @@ export async function POST(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const GET = withRequestLog("market", handleGET);
+export const POST = withRequestLog("market", handlePOST);

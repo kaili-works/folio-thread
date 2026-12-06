@@ -1,10 +1,11 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
 
 // 待补充清单：跨主题汇总书库里还没有的书（availability = pending_supplement）
-export async function GET() {
+async function handleGET() {
   try {
     const user = await requireUser();
     const admin = createAdminSupabase();
@@ -75,3 +76,5 @@ export async function GET() {
     return errorResponse(e);
   }
 }
+
+export const GET = withRequestLog("library/pending", handleGET);

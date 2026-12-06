@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ApiError, requireUser } from "@/lib/auth";
@@ -97,7 +98,7 @@ function matchBooks(recs: Recommendation[], books: Book[]) {
 }
 
 // 预览：根据提示重新生成「未开始且未锁定」的项，返回 keep/removed/proposed，不写库
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const supabase = await createServerSupabase();
   try {
     const user = await requireUser();
@@ -240,7 +241,7 @@ export async function POST(request: Request) {
 }
 
 // 应用 / 撤销：apply 软删除 removed 并插入 proposed；undo 恢复 removed 并删除新插入项
-export async function PATCH(request: Request) {
+async function handlePATCH(request: Request) {
   const supabase = await createServerSupabase();
   try {
     await requireUser();
@@ -337,3 +338,6 @@ export async function PATCH(request: Request) {
     return errorResponse(e);
   }
 }
+
+export const POST = withRequestLog("lists/regenerate", handlePOST);
+export const PATCH = withRequestLog("lists/regenerate", handlePATCH);

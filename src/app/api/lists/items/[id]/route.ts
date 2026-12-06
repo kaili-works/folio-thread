@@ -1,3 +1,4 @@
+import { withRequestLog } from "@/lib/observability";
 import { NextResponse } from "next/server";
 import { ApiError, requireUser } from "@/lib/auth";
 import { createAdminSupabase } from "@/lib/supabase/server";
@@ -6,7 +7,7 @@ import { errorResponse } from "@/lib/api-response";
 type Context = { params: Promise<{ id: string }> };
 
 // 手动把书单条目绑定到本人书库中的一本书（或取消绑定）
-export async function PATCH(req: Request, { params }: Context) {
+async function handlePATCH(req: Request, { params }: Context) {
   try {
     const { id } = await params;
     const user = await requireUser();
@@ -67,3 +68,5 @@ export async function PATCH(req: Request, { params }: Context) {
     return errorResponse(e);
   }
 }
+
+export const PATCH = withRequestLog("lists/items/[id]", handlePATCH);
