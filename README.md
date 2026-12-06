@@ -201,11 +201,17 @@ Everything works without them; you will just hear the synthetic loops. Licences 
 
 ## Bring your own books
 
-The repository contains **no book text or covers**. Imported EPUBs are written only to your own Supabase project and Storage. You can import from the UI, or use:
+The repository contains **no book text or covers**. Imported EPUBs are written only to your own Supabase project and Storage. You can import from the UI, or import a whole folder:
 
 ```bash
-npm run import -- ./path/to/book.epub
+# Scan a folder recursively and import every EPUB
+npm run import -- ./path/to/books <owner_user_id>
+
+# Or look the account up by email
+npm run import -- ./path/to/books --email you@example.com
 ```
+
+The script skips hidden files and the `done/` folder, skips files that are already in the library (matched by file hash), and moves imported files into `done/` while keeping their relative paths. A Calibre library folder can be used directly.
 
 ## Account and deletion
 

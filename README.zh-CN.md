@@ -201,11 +201,17 @@ OpenAI 直连在部分网络环境不可用；Claude 原生协议不同，需要
 
 ## 自带书籍
 
-仓库**不包含任何书籍正文或封面**。导入的 EPUB 只写入你自己的 Supabase 项目与 Storage。支持界面导入，也可用：
+仓库**不包含任何书籍正文或封面**。导入的 EPUB 只写入你自己的 Supabase 项目与 Storage。支持界面导入，也可以直接导入整个目录：
 
 ```bash
-npm run import -- ./path/to/book.epub
+# 递归扫描目录，导入其中所有 EPUB
+npm run import -- ./path/to/books <owner_user_id>
+
+# 或按账号邮箱查找
+npm run import -- ./path/to/books --email you@example.com
 ```
+
+脚本会跳过隐藏文件与 `done/` 目录，按文件哈希跳过已入库的书，导入成功后把文件移入 `done/` 并保留相对路径。Calibre 的书库目录可以直接作为输入。
 
 ## 账户与删除
 
