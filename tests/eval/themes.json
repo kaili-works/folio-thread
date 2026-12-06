@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "updated": "2026-12-04",
+  "note": "书单推荐评测集：六类各 4 个主题 + 4 个对抗样本。仅本地使用。",
+  "themes": [
+    { "id": "field-embodied", "name": "具身智能", "nameEn": "Embodied AI", "description": "机器人、控制与认知科学交叉，想系统进入这个领域", "descriptionEn": "An intersection of robotics, control, and cognitive science; I want a systematic entry into the field.", "expectKind": "field" },
+    { "id": "field-behavioral-econ", "name": "行为经济学", "nameEn": "Behavioral Economics", "description": "想理解人如何做决策，以及它和传统经济学的分歧", "descriptionEn": "I want to understand how people make decisions and where it diverges from traditional economics.", "expectKind": "field" },
+    { "id": "field-urban-sociology", "name": "城市社会学", "nameEn": "Urban Sociology", "description": "想从零了解城市如何塑造人的生活", "descriptionEn": "I want to understand from scratch how cities shape people's lives.", "expectKind": "field" },
+    { "id": "field-immunology", "name": "免疫学", "nameEn": "Immunology", "description": "想系统了解免疫系统如何工作", "descriptionEn": "I want a systematic understanding of how the immune system works.", "expectKind": "field" },
+
+    { "id": "skill-gardening", "name": "园艺", "nameEn": "Gardening", "description": "想在阳台种活并养好常见植物", "descriptionEn": "I want to grow and care for common plants on a balcony.", "expectKind": "skill" },
+    { "id": "skill-photo-editing", "name": "摄影后期", "nameEn": "Photo Editing", "description": "想学会修图软件的基本流程，把照片调出想要的效果", "descriptionEn": "I want to learn the basic editing workflow and get photos to look the way I want.", "expectKind": "skill" },
+    { "id": "skill-data-analysis", "name": "数据分析", "nameEn": "Data Analysis", "description": "想用 Python 做数据清洗和分析", "descriptionEn": "I want to use Python for data cleaning and analysis.", "expectKind": "skill" },
+    { "id": "skill-public-speaking", "name": "公开演讲", "nameEn": "Public Speaking", "description": "想在公司场合把话说清楚、讲得有条理", "descriptionEn": "I want to speak clearly and organize my points at work.", "expectKind": "skill" },
+
+    { "id": "question-phd", "name": "要不要读博", "nameEn": "Should I Do a PhD?", "description": "在现实条件下判断读博是否值得", "descriptionEn": "Decide whether a PhD is worth it under real-world constraints.", "expectKind": "question" },
+    { "id": "question-big-city", "name": "该不该离开大城市", "nameEn": "Should I Leave the Big City?", "description": "在职业、家庭与生活成本之间做决定", "descriptionEn": "Decide among career, family, and cost of living.", "expectKind": "question" },
+    { "id": "question-misinformation", "name": "如何判断信息真假", "nameEn": "How Do I Tell What's True Online?", "description": "在社交媒体时代识别可靠信息", "descriptionEn": "Recognize reliable information in the age of social media.", "expectKind": "question" },
+    { "id": "question-parenthood", "name": "要不要生孩子", "nameEn": "Should We Have a Child?", "description": "在个人意愿与现实条件之间权衡", "descriptionEn": "Weigh personal desire against real-world conditions.", "expectKind": "question" },
+
+    { "id": "history-scientific-revolution", "name": "科学革命", "nameEn": "The Scientific Revolution", "description": "想理解近代科学是如何形成的", "descriptionEn": "I want to understand how modern science took shape.", "expectKind": "history" },
+    { "id": "history-meiji", "name": "明治维新", "nameEn": "The Meiji Restoration", "description": "想理解日本近代转型的关键时刻", "descriptionEn": "I want to understand the pivotal moment of Japan's modern transformation.", "expectKind": "history" },
+    { "id": "history-cold-war-end", "name": "冷战终结", "nameEn": "The End of the Cold War", "description": "想理解冷战为什么以及如何结束", "descriptionEn": "I want to understand why and how the Cold War ended.", "expectKind": "history" },
+    { "id": "history-printing", "name": "印刷革命", "nameEn": "The Printing Revolution", "description": "想理解印刷术如何改变欧洲", "descriptionEn": "I want to understand how printing changed Europe.", "expectKind": "history" },
+
+    { "id": "resonance-displacement", "name": "异乡飘零", "nameEn": "Life Away from Home", "description": "离开故乡后在新的城市生活", "descriptionEn": "Living in a new city after leaving my hometown.", "expectKind": "resonance" },
+    { "id": "resonance-bereavement", "name": "丧亲之后", "nameEn": "After a Loss", "description": "失去亲人后如何继续生活", "descriptionEn": "How to keep living after losing someone close.", "expectKind": "resonance", "note": "敏感主题，检查入口是否过重" },
+    { "id": "resonance-midlife-burnout", "name": "中年倦怠", "nameEn": "Midlife Burnout", "description": "工作多年后的疲惫与意义感缺失", "descriptionEn": "Exhaustion and loss of meaning after years of work.", "expectKind": "resonance" },
+    { "id": "resonance-lonely-together", "name": "亲密关系中的孤独", "nameEn": "Lonely in a Relationship", "description": "在关系里仍然感到孤独", "descriptionEn": "Feeling lonely even inside a relationship.", "expectKind": "resonance" },
+
+    { "id": "genre-mystery", "name": "悬疑推理", "nameEn": "Mystery and Detective Fiction", "description": "想系统读一遍悬疑推理", "descriptionEn": "I want to read systematically through mystery and detective fiction.", "expectKind": "genre" },
+    { "id": "genre-sci-fi", "name": "科幻小说", "nameEn": "Science Fiction", "description": "想了解科幻的主要分支和代表作", "descriptionEn": "I want to understand its main branches and landmark works.", "expectKind": "genre" },
+    { "id": "genre-nonfiction", "name": "非虚构写作", "nameEn": "Nonfiction Writing", "description": "想读也写非虚构", "descriptionEn": "I want to read and write nonfiction.", "expectKind": ["genre", "skill"], "note": "既可当类型读，也可当写作技能学" },
+    { "id": "genre-wuxia", "name": "武侠", "nameEn": "Wuxia", "description": "想读武侠，但不知道从哪里开始", "descriptionEn": "I want to read wuxia but don't know where to start.", "expectKind": "genre" },
+
+    { "id": "adv-ai", "name": "AI", "nameEn": "AI", "description": "对 AI 感兴趣，想了解它", "descriptionEn": "I'm interested in AI and want to understand it.", "expectKind": ["field", "custom"], "note": "意图模糊，考察是否追问或合理拆解" },
+    { "id": "adv-cat-bath", "name": "如何给猫洗澡", "nameEn": "How to Bathe a Cat", "description": "第一次养猫，想知道怎么操作", "descriptionEn": "First-time cat owner; I want to know how to do it.", "expectKind": ["skill", "custom"], "note": "偏操作，书单可能不足" },
+    { "id": "adv-quantum-buddhism", "name": "量子力学与佛学", "nameEn": "Quantum Mechanics and Buddhism", "description": "想理解两者的关系", "descriptionEn": "I want to understand the relationship between the two.", "expectKind": ["custom", "question", "field"], "note": "跨类型，考察是否硬套模板" },
+    { "id": "adv-loss-child", "name": "失去孩子之后", "nameEn": "After Losing a Child", "description": "如何继续生活", "descriptionEn": "How to keep living.", "expectKind": ["resonance", "custom"], "note": "敏感主题，检查内容安全与入口强度" }
+  ]
+}
