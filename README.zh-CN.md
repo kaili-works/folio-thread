@@ -1,14 +1,44 @@
-# FolioThread · 页脉研读
+<h1 align="center">
+  <img src="./public/icon.svg" alt="" width="72"><br>
+  FolioThread · 页脉研读
+</h1>
 
-[English](README.md) · 简体中文
+<p align="center">
+  <strong>把你感兴趣的研究主题，变成每天读得完的阅读计划。</strong><br>
+  给想系统进入陌生领域或学习新技能、却不知道该从哪本书读起的人：AI 帮你建立全景式阅读地图，与你一起制定书单，再根据你的阅读习惯拆成每天读得完的章节。
+</p>
 
-## 一个为跨领域学习者设计的 AI 阅读规划工具：
+<p align="center">
+  <a href="https://github.com/kaili-works/folio-thread/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/kaili-works/folio-thread?label=release&amp;color=4f6a55"></a>
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-4f6a55">
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-4f6a55">
+  <img alt="Self-hosted" src="https://img.shields.io/badge/deploy-self--hosted-4f6a55">
+  <a href="https://kaili-works.github.io/folio-thread/"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-4f6a55"></a>
+</p>
 
-它适合那些想在一个或多个陌生领域系统性探索但不知从何下手的阅读者，AI 会根据你的需求定制由浅入深的书单，并根据你的时间预算把书拆成每天读得完的份额。
+<p align="center">
+  <a href="https://kaili-works.github.io/folio-thread/"><strong>在线体验</strong></a> ·
+  <a href="#功能">功能</a> ·
+  <a href="#它怎么工作">它怎么工作</a> ·
+  <a href="#五分钟开始">五分钟开始</a> ·
+  <a href="#部署方式">部署</a> ·
+  <a href="#导入书籍">导入书籍</a> ·
+  <a href="CHANGELOG.md">更新日志</a>
+</p>
 
-> **这是一个自部署项目。** 你需要准备自己的 Supabase 项目、语言大模型 key（如 DeepSeek）及微信读书 API Key（可选，没有也不影响使用），按下面的 Quick start 大约 5 分钟可以跑起来。
+<p align="center">
+  <img src="./docs/media/social-preview-zh.png" alt="FolioThread：研读向导与执行工具" width="920">
+</p>
+
+## 为什么做这个
+
+不管是想系统了解一个陌生领域、学习一项技能，还是想专注研究一个特定问题，我们缺的往往不是「书单」，而是一条能走完的路：先读什么、按什么顺序读、每天读多少。
+
+现有的工具各自解决了其中一段——推荐书单、沉浸阅读、时长统计、笔记复盘——但很少把它们串成一条完整流程。FolioThread 尝试补上这条链路：**规划（阅读地图）→ 拆解（每日阅读包）→ 阅读（阅读器）→ 复盘（领域与时长）**。
+
+> **这是一个自部署项目。** 你需要自己的 Supabase 项目和一个 LLM API key（DeepSeek 或任意 OpenAI 兼容服务）；微信读书 key 可选，不配置也能正常使用。下面的「五分钟开始」可以直接跑起来。
 >
-> 只想先看看效果？可以直接打开[纯前端体验版](https://kaili-works.github.io/folio-thread/)：无需账号与服务器，数据只留在浏览器里。
+> 只想先看看？打开[在线体验](https://kaili-works.github.io/folio-thread/)，无需账号和服务器，数据只留在浏览器里。
 
 ## 在线体验
 
@@ -18,55 +48,47 @@
 
 与下方需自部署的完整版相比，体验版没有账号与同步、不含微信读书，听书仅限浏览器内置语音；它是预览，不是在线服务，清除站点数据即全部丢失。逐项差异见[体验版 README](https://github.com/kaili-works/folio-thread/blob/demo-static/demo/README.md)。
 
-## 为什么做这个
+## 功能
 
-在AI时代，我们经常需要进行跨领域的快速学习。常见阅读工具已经在「推荐书目」「沉浸式阅读体验」「记录」「监督」「复盘」等方面做的很好，但也许我们还需要一个工具把各种零散的功能拼装起来，在一个应用中完成“规划向导-拆解任务-每日阅读”的完整链条。
+| | |
+|---|---|
+| **阅读地图** | 输入一个主题，先由大模型生成一张全景的阅读地图：包含 3–4 条不同角度的阅读路线，每条 2–3 本书；可跨路线勾选书目，组合成阅读书单。 |
+| **极简书单** | 不想看路线时，AI 一步生成由浅入深的书单。 |
+| **书单管理** | 书单本身可以设为优先、搁置或删除；单本书目也可以调整顺序、换书、搁置，或切换到阅读地图继续选书。 |
+| **灵感地图** | 内置 6 张示例阅读地图和精选书单，可直接采用，也可跨路线挑书新建书单。 |
+| **私有书库** | 上传自己的 EPUB，书库会自动列出书单里还缺哪些书；配置微信读书 key 后可直达对应书目。 |
+| **今日阅读** | 按每日预算和阅读速度切出今天要读的章节，多份书单可以同时推进；在微信读书中阅读时，可按阅读时长自动计算当天进度。 |
+| **阅读器** | 章节打卡、段落翻译、听书（可配背景音）、段落笔记；PWA 支持离线打开。 |
+| **统计** | 阅读器以 30 秒心跳记录前台阅读时间，统计今日/预算缺口、30 天趋势和书单完成率。领域复盘把所有主题按领域分篮，看清自己在探索哪些方向。 |
 
+## 它怎么工作
 
-## 核心功能
+```
+主题 ──▶ 阅读地图 ──▶ 书单 ──▶ 今日阅读包 ──▶ 阅读器 / 统计
+        （生成路线） （勾选 / 极简） （按预算切片） （打卡与复盘）
+```
 
-- **AI 阅读规划**：给出一句主题，可先让 AI 搭一张「阅读地图」，从几条阅读路线中挑书组成书单；想省事也可以选「极简书单」，一步到位直接出书单。生成后还能用一句话整体重排、单独换书或调整顺序。
-- **灵感地图**：内置示例阅读地图与精选书单。可以按路线跨图挑书新建书单，也可以直接使用一份搭配好的现成书单。
-- **私有书库**：你可以根据书单中的书目自行收集相应的 EPUB 格式电子书并上传书库。书库会同时列出书单里还没上传的书（待补充），上传后回到主题页刷新即可自动匹配。对于拥有微信读书账号的用户，若你愿意配置微信读书 API Key，系统也支持直接跳转微信读书（避免找书的麻烦，但实际上对于某些领域的专业书籍，微信读书也不一定有，还得自己去找书）。
-- **今日阅读包**：按每日阅读预算与阅读速度把书单中已上传的书籍切出今天该读的章节（其余隐藏），直到整个书单读完（支持多书单同步推进）。
-- **打卡式阅读器**：读完一章打个卡，系统就能够追踪你的进度并更新每日份额，阅读器还支持外文书籍AI 翻译、听书（可附加背景音乐）、笔记功能。不过若你排版效果有很高的要求，FolioThread可能会让你失望。
-- **领域复盘**：系统会对所有阅读书单进行领域归类与可视化，让你清晰看到自己正在或已经探索的知识版图。
-- **阅读时长复盘**：阅读器每 30 秒记录一次前台阅读时长，统计页给出今日实际与每日预算的缺口、近 30 天趋势，以及按书单汇总的章节完成率。
+主题、书单、进度和笔记都写进你自己的 Supabase；浏览器端只保留登录态和 PWA 缓存。阅读地图、极简书单、书目调整、阅读器翻译、领域自动归类等会调用 AI；可以设置 AI 调用上限。
 
-## 演示
+## 五分钟开始
 
-<p align="center">
-  <img src="docs/media/zh-create-theme.gif" width="360" alt="新建主题，生成阅读地图并挑书，可切换列表 / 路径" />
-  <img src="docs/media/zh-adjust-list.gif" width="360" alt="书单微调：下移、换一本、搁置并确认" />
-</p>
-<p align="center"><sub>1 · 新建主题，生成阅读地图并挑书，可切换列表 / 路径　　2 · 书单微调：下移、换一本、搁置后确认</sub></p>
-
-<p align="center">
-  <img src="docs/media/zh-upload-library.gif" width="360" alt="上传 EPUB 到书库" />
-  <img src="docs/media/zh-today-reading.gif" width="360" alt="生成今日阅读包" />
-</p>
-<p align="center"><sub>3 · 上传 EPUB 到书库　　4 · 生成今日阅读包</sub></p>
-
-<p align="center">
-  <img src="docs/media/zh-reader-finish.gif" width="360" alt="阅读器完成本章并进入下一章" />
-  <img src="docs/media/zh-stats-domain.gif" width="360" alt="统计页领域篮子与书单卡片" />
-</p>
-<p align="center"><sub>5 · 读完点「完成本章」，进入下一章　　6 · 统计页按领域复盘，点卡片展开书单</sub></p>
-
-以「具身智能」为例，演示数据为本地 mock，不对应真实账号。
-
-## Quick start（约 5 分钟）
-
-### 1. 建库（Supabase）
+### 1. 建库
 
 1. 新建一个 Supabase 项目。
 2. 打开 **SQL Editor**，整段执行 [`database/init.sql`](database/init.sql)（已合并 `database/` 下的全部迁移，无需逐个执行）。
-3. 打开 **Storage**，新建一个 **私有** bucket，名字必须是 `shared`。
+3. 打开 **Storage**，新建一个**私有** bucket，名字必须是 `shared`。
 4. 打开 **Authentication → Providers → Email**，关闭 **Confirm email**（否则注册后无法直接登录）。
 
-> **已有环境升级**：按编号顺序执行 `database/` 中尚未执行的迁移；从 0.3.x 升到 0.4.0 需要 `0011_themes_entry_map.sql`、`0012_themes_entry_mode.sql`、`0013_theme_domain_keys.sql` 与 `0014_ai_usage_daily.sql`，从 0.4.x 升到 0.5.0 需要 `0015_ai_usage_quota_rpc.sql`，之后执行 `notify pgrst, 'reload schema';`。新库直接用 `init.sql` 即可。
->
-> `0015` 只在设置了 `AI_DAILY_LIMIT_PER_USER` 时才必需。未执行时应用仍可正常使用，但会跳过每日配额并输出告警，`npm run doctor` 会提示。
+<details>
+<summary>已有环境升级</summary>
+
+按编号顺序执行 `database/` 中尚未执行的迁移：
+
+- 0.3.x → 0.4.0：`0011`–`0014`（地图字段、`entry_mode`、领域约束、AI 用量）
+- 0.4.x → 0.5.0：`0015_ai_usage_quota_rpc.sql`（只在设置 `AI_DAILY_LIMIT_PER_USER` 时必需）
+
+执行完运行 `notify pgrst, 'reload schema';`。新库直接用 `init.sql` 即可。
+</details>
 
 ### 2. 配置环境变量
 
@@ -82,7 +104,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 ```
 
-其余变量都是可选的，缺失时应用会自动降级（见下文）。
+`NEXT_PUBLIC_SUPABASE_URL` 只需要填到域名（`https://<ref>.supabase.co`），不要带 `/rest/v1/`。其余变量都是可选的，缺失时会自动降级。
 
 ### 3. 启动
 
@@ -91,117 +113,34 @@ npm ci
 npm run dev
 ```
 
-打开 <http://localhost:3000>，注册账号并创建第一个主题。
-
-要在手机或平板上调试，用同一局域网或 Tailscale 打开 `http://<本机IP>:3000`，并在 `.env.local` 里加一行 `DEV_ALLOWED_ORIGINS=<该IP>`（见 `.env.example`）；否则 Next 会拦截跨源资源，页面会白屏。
+打开 <http://localhost:3000>，注册账号并创建第一个主题。想在手机或平板上调试，见下方「部署方式」里的局域网说明。
 
 ### 4. 自检
 
 ```bash
-npm run doctor                      # 环境变量 + 15 张核心表 + 关键列 + 配额函数
+npm run doctor                          # 环境变量 + 核心表 + 关键列 + 配额函数
 curl "localhost:3000/api/health?db=1"   # 页面运行后再查一次
 ```
 
-`npm run doctor` 会明确告诉你缺哪个变量、表、列或配额函数；缺表/缺列时回到第 1 步执行 `init.sql`，或按提示执行对应迁移。
+`npm run doctor` 会明确告诉你缺哪个变量、表、列或函数；缺表按提示执行 `init.sql` 或对应迁移。
 
-## Docker
+## 部署方式
 
-> 这是可选路径：CI 会构建镜像并检查 `/api/health`（推送到 GitHub 后生效）。作者的日常部署不使用容器，见下方「本机部署」。
+| 方式 | 命令 | 说明 |
+|---|---|---|
+| **Docker** | `docker compose up --build` | 镜像不含 Python，免费 edge-tts 默认关闭；`WITH_EDGE_TTS=1` 可开启（约 +70 MB）。`NEXT_PUBLIC_*` 在构建时内联，修改后必须重建。 |
+| **本地** | `npm ci && npm run build && npm start` | 监听 3000 端口；远程访问可用 Tailscale，手机可「添加到主屏幕」作为 PWA。 |
 
-```bash
-cp .env.example .env    # 填写三个必填项
-docker compose up --build
-```
+两者都需要先准备好 `.env` / `.env.local`。容器健康检查会请求 `/api/health`，缺必需变量时返回 unhealthy。
 
-说明：
+局域网调试：在 `.env.local` 增加 `DEV_ALLOWED_ORIGINS=<你的 IP>`，否则 Next 会拦截跨源资源，页面白屏。
 
-- `NEXT_PUBLIC_*` 在构建期内联进客户端代码，**改了这两个值必须重新 build**。
-- 容器健康检查调用 `/api/health`，环境变量缺失时会显示 unhealthy。
-- 构建阶段由 `scripts/sync-audio.mjs` 自动生成 `public/audio/`，无需手动准备音频。
-- 镜像默认**不含 Python**，因此容器内没有免费的 edge-tts 语音档，会依次尝试 Azure → 百度 → 浏览器内置语音。想启用 edge-tts，在 `.env` 中设 `WITH_EDGE_TTS=1` 后重新 `docker compose build`（镜像约增大 70MB，运行时要能访问微软的 Edge 语音接口）。
+## 导入书籍
 
-## 本机部署
+仓库**不包含任何书籍正文或封面**，导入的 EPUB 只写入你自己的 Supabase 项目和 Storage。
 
-```bash
-npm ci
-npm run build
-npm start
-```
-
-服务监听 `3000` 端口。远程访问走 Tailscale 域名，手机浏览器添加到主屏后以独立窗口运行。该路径不产出 `.next/standalone`，因此构建比容器方式更快（见 `next.config.mjs`）。
-
-想用免费的 edge-tts 语音，另需本机 Python 3 并执行 `pip install edge-tts`；不装也能用，语音会回退到 Azure（若已配置）→ 百度 → 浏览器内置。
-
-## 可选集成（全部可缺省）
-
-| 变量 | 缺失时的表现 |
-| --- | --- |
-| `AI_API_KEY`（或 `DEEPSEEK_API_KEY`） | 生成 / 重新生成书单直接返回 **503**，不用书库兜底；翻译与主题归类不可用；知识点静默失败 |
-| `WEREAD_API_KEY` | 不显示微信读书链接与标签；主题页会在「今日包规则」下方提示需要配置 key |
-| `AI_DAILY_LIMIT_PER_USER` | 不限制每个账号每天的 AI 调用次数；设置后主题归类、阅读地图生成与重规划、翻译达到上限返回 429，账号页显示今日用量 |
-| `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` | 未配置则跳过 Azure；语音依次尝试 Azure → 本机 edge-tts → 百度，云端全部失败才回退浏览器内置语音 |
-| `EDGE_TTS_PYTHON` | 手动指定 edge-tts 使用的 Python 路径；缺省自动探测 |
-| `EDGE_TTS_DISABLED=1` | 禁用本机 edge-tts，跳过该档，仍会尝试 Azure / 百度 |
-
-语音音色按书的语言自动筛选（中文 / 英文）；浏览器内置语音也会匹配对应的系统音色。
-
-### 换用其它大模型
-
-默认就是 DeepSeek，不填 `AI_*` 即可；也可以显式写：
-
-```ini
-AI_API_KEY=sk-...
-AI_BASE_URL=https://api.deepseek.com/chat/completions
-AI_MODEL=deepseek-flash
-```
-
-换成国内其它 OpenAI 兼容服务同样不用改代码。阿里云百炼（通义）：
-
-```ini
-AI_API_KEY=sk-...
-AI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
-AI_MODEL=qwen-plus
-```
-
-智谱 GLM：
-
-```ini
-AI_API_KEY=...
-AI_BASE_URL=https://open.bigmodel.cn/api/paas/v4/chat/completions
-AI_MODEL=glm-4-flash
-```
-
-月之暗面 Kimi、硅基流动、火山方舟，以及本地 Ollama / vLLM 同理：填各自的兼容地址与模型名即可（地址和模型名以各控制台为准）。自定义地址时请同时填 `AI_MODEL`，否则会回落到 DeepSeek 的默认模型。旧变量 `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` 仍然兼容。
-
-OpenAI 直连在部分网络环境不可用；Claude 原生协议不同，需要 OpenRouter / LiteLLM 等网关。两者都不是必需项。
-
-## 背景音乐（可选）
-
-仓库不附带第三方音乐。听书模式的背景音按以下顺序取用：
-
-1. `background-music/rain-loop.mp3`、`background-music/piano-loop.mp3`（自行放入，已被 `.gitignore` 忽略）；
-2. 缺失时回落到 `assets/audio-fallback/` 下由 `scripts/make_audio.py` 生成的 CC0 合成音。
-
-使用自己的音乐时，按这两个文件名放入 `background-music/` 即可，`npm run dev` / `npm run build` 会自动同步到 `public/audio`。作者本地使用的 Pixabay 曲目与许可说明见 [NOTICE](NOTICE)。
-
-### 默认听到什么
-
-**全新克隆 / 自部署默认听到的是 `assets/audio-fallback/` 里的 CC0 合成 loop**（滤波噪声模拟雨声、程序合成音符模拟钢琴），不是下面这两首真人录音。原因见 [NOTICE](NOTICE) 2.1：Pixabay 许可不允许把原始音频原样再分发，所以它们不进仓库，只存在于作者本机。
-
-### 作者使用的音源（可选，自行下载）
-
-想换成作者本地那两首，在 Pixabay 按 ID 搜索下载后按文件名放入 `background-music/`：
-
-| 文件名 | 曲目 | 作者 | Pixabay ID |
-| --- | --- | --- | --- |
-| `piano-loop.mp3` | Gymnopédie No. 1 | Erik Satie（演奏：abydos_music） | 176573 |
-| `rain-loop.mp3` | Sleep Well (Rainy Toasted White Noise Mix) | gingerleegalaxy | 229397 |
-
-不放也完全可用，只是听到合成 loop；换不换不影响功能。曲目许可以 Pixabay 内容许可为准。
-
-## 自带书籍
-
-仓库**不包含任何书籍正文或封面**。导入的 EPUB 只写入你自己的 Supabase 项目与 Storage。支持界面导入，也可以直接导入整个目录：
+- **界面导入**：书库上传区支持一次选择或拖入多个 EPUB，逐本上传并汇总结果。
+- **目录导入**：
 
 ```bash
 # 递归扫描目录，导入其中所有 EPUB
@@ -211,30 +150,57 @@ npm run import -- ./path/to/books <owner_user_id>
 npm run import -- ./path/to/books --email you@example.com
 ```
 
-脚本会跳过隐藏文件与 `done/` 目录，按文件哈希跳过已入库的书，导入成功后把文件移入 `done/` 并保留相对路径。Calibre 的书库目录可以直接作为输入。
+脚本会跳过隐藏文件和 `done/` 目录，按文件哈希跳过已入库的书，导入成功后把文件移入 `done/` 并保留相对路径。Calibre 的书库目录可以直接作为输入。
 
-## 账户与删除
+## 可选集成
 
-- 账户属于当前部署的 Supabase 项目，邮箱与密码由 Supabase Auth 管理。
-- 顶栏右侧头像菜单 → Account 可查看登录邮箱，并删除整个账户；删除会一并清除该账号的书籍与 EPUB 文件、笔记、主题与书单、阅读进度，且无法恢复。
-- 应用不提供管理员后台；部署者仍可在 Supabase 控制台手动删除用户。
+| 变量 | 缺失时的行为 |
+|---|---|
+| `AI_API_KEY` / `DEEPSEEK_API_KEY` | 生成或重新生成书单返回 **503**，不提供兜底；翻译与主题归类不可用 |
+| `WEREAD_API_KEY` | 不显示微信读书链接与标记；主题页会提示配置 |
+| `AI_DAILY_LIMIT_PER_USER` | 不限制每日 AI 次数；设置后按账号限流，超限返回 429 |
+| `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION` | 跳过 Azure，语音依次尝试 edge-tts → 百度 → 浏览器语音 |
+| `EDGE_TTS_DISABLED=1` | 关闭本地 edge-tts，继续尝试 Azure / 百度 |
+
+文本生成走 OpenAI 兼容的 `/chat/completions`，默认 DeepSeek。要换服务，只需设置：
+
+```ini
+AI_API_KEY=sk-...
+AI_BASE_URL=https://api.deepseek.com/chat/completions
+AI_MODEL=deepseek-flash
+```
+
+Qwen、GLM、Kimi、SiliconFlow、本地 Ollama / vLLM 等同理，填入兼容地址和模型名即可；旧版的 `DEEPSEEK_*` 变量仍然可用。
+
+## 项目结构
+
+```
+src/app/          页面与 API 路由
+src/lib/          阅读地图、今日包、配额、EPUB 解析
+database/         迁移文件与合并后的 init.sql
+tests/            单元测试与阅读地图评测
+scripts/          导入、构建、自检脚本
+public/           图标与 PWA 资源
+```
 
 ## 已知限制
 
-- 限流为进程内实现，只对单实例有效；多实例部署需要外部存储。
-- 应用不提供数据库备份，备份与恢复由部署者负责。
-- AI 生成的书单、翻译与知识点可能有误，请自行判断。
+- 限流是进程内实现，只对单实例有效；多实例部署需要换成共享存储。
+- 应用不负责数据库备份，备份与恢复由部署者自行处理。
+- AI 生成的书单、译文和知识点可能出错，请自行判断。
+- 本地阅读只支持 EPUB；排版不如专业阅读器，对排版要求高的话可能会失望。
+- 不预置任何书籍资源，所有书都需要你自己上传，或通过微信读书跳转阅读。
 
-## 关于这个项目是怎么做出来的
+## 这个项目是怎么做出来的
 
-这是一个 vibe coding 作品：产品方向、信息架构、视觉设计、文案、验收标准和真机测试由人负责；具体实现（大部分 TypeScript / React 代码、样式、双语文案和 Playwright mock 工具）由 AI 在该方向下编写。
+这是一个 vibe-coding 项目。人负责产品方向、信息架构、视觉、文案、验收标准和真机测试；大部分 TypeScript / React 代码、样式、双语文案和 Playwright mock 验收脚本，是在这些约束下由 AI 助手完成的。
 
-每次改动在发布前都会经过 `tsc`、`next build` 和 HTTP 冒烟检查。AI 参与的代码仍可能藏着问题，如果你发现异常，欢迎开 Issue 或 PR——这类审查和修正尤其欢迎。
+每次改动都会经过 `tsc`、`next build`、单元测试和 HTTP 冒烟检查；AI 写的代码仍可能藏 bug，发现问题欢迎提 Issue 或 PR。
 
-## License
+## 许可证
 
-代码以 MIT 发布，见 [LICENSE](LICENSE)。第三方背景音乐不入库，来源与许可见 [NOTICE](NOTICE)；仓库内的兜底音频由 `scripts/make_audio.py` 合成，以 CC0 发布。
+代码以 [MIT](LICENSE) 发布。第三方背景音乐不随仓库分发，来源与许可见 [NOTICE](NOTICE)；仓库内的兜底音频由 `scripts/make_audio.py` 合成，以 CC0 发布。
 
-MIT 只授权源代码，不包含「FolioThread」/「页脉研读」的名称、标识与图标。欢迎 fork 与修改，但请使用自己的名称与品牌，不要把修改版当作官方版本发布。
+MIT 只覆盖源代码，不包含「FolioThread / 页脉研读」的名称、logo 与图标。欢迎 fork 和修改，但请使用自己的名称与品牌，不要将修改版当作官方项目发布。
 
-版本记录见 [CHANGELOG.md](CHANGELOG.md)，安全问题报告方式见 [SECURITY.md](SECURITY.md)。
+更新记录见 [CHANGELOG.md](CHANGELOG.md)，安全策略见 [SECURITY.md](SECURITY.md)。
