@@ -37,13 +37,13 @@ A baseline for testing, quota correctness, and observability.
 
 ## [0.4.0] - 2026-12-06
 
-Reading maps, two inspiration-map modes, and unified list terminology.
+Reading maps, two Discover modes, and unified list terminology.
 
 ### Added
 
 - **Reading maps**: creating a theme can start from a reading map — several complementary routes plus further reading, with books picked per route. Supports adding books across routes, showing the map once generation finishes, and automatic replanning when a route has too few books. Map generation and replanning are rate-limited separately (2 and 3 requests per minute).
-- **Inspiration maps · Sample maps**: six built-in sample reading maps (embodied AI, fiction writing, career choice, and more). Details are viewed per route, and books can be picked across routes.
-- **Inspiration maps · Curated lists**: switch between reading maps and curated lists. Ten preset lists can be cloned into a theme and draft list in one click.
+- **Discover · Sample maps**: six built-in sample reading maps (embodied AI, fiction writing, career choice, and more). Details are viewed per route, and books can be picked across routes.
+- **Discover · Curated lists**: switch between reading maps and curated lists. Ten preset lists can be cloned into a theme and draft list in one click.
 - **Global candidate pool and further reading**: maps pick from a theme-level candidate pool; relevant books that no route selected go to "further reading" and can still be added to the list.
 - **Database**: new `0011_themes_entry_map.sql` (`entry_map` / `entry_route_ids` / `map_lang`), `0012_themes_entry_mode.sql` (`entry_mode`), and `0014_ai_usage_daily.sql` (daily AI usage).
 - **AI daily limit**: `AI_DAILY_LIMIT_PER_USER` caps theme classification, reading-map generation and replanning, and translation per account per day (0 means unlimited). Requests return 429 once the cap is reached, and the account page shows today's usage.
@@ -52,7 +52,7 @@ Reading maps, two inspiration-map modes, and unified list terminology.
 
 - **Terminology**: the Chinese UI now uses 书单 consistently instead of 清单; the page is titled 主题与书单. English still uses "list".
 - **New theme**: the generation mode is chosen in a modal after clicking "Create theme", with "build a reading map first, then pick books" and "generate a list in one step" as the two options. The choice is stored in `entry_mode` and can be switched later.
-- **Inspiration maps**: cards and details were rebuilt to match the browser demo, with per-route views and cross-route selection. The "Fiction writing" sample now uses the new skill template (get through the process / fundamentals and technique / learn from examples / advanced and troubleshooting). The English page header reads "Sample maps / lists".
+- **Discover**: cards and details were rebuilt to match the browser demo, with per-route views and cross-route selection. The "Fiction writing" sample now uses the new skill template (get through the process / fundamentals and technique / learn from examples / advanced and troubleshooting). The English page header reads "Sample maps / lists".
 - **First-use hints**: the themes page shows one-time hints for creating a theme, choosing a generation mode, and picking books from a route; they disappear after the action or when dismissed.
 - **Card heights**: theme rail items, list rows, and compact map cards share a consistent height, with short content aligned to the top and extra space left below.
 - **List and map handoff**: after generating or extending a list, the full map above collapses automatically; the compact map in the list area can be collapsed; a new "extend list" section at the bottom lets you keep picking books, and the map can be regenerated once every book has been added.
@@ -63,15 +63,15 @@ Reading maps, two inspiration-map modes, and unified list terminology.
 ### Fixed
 
 - Clicking several "generate map" entries in a row sent duplicate requests and triggered "too many map generations"; only one round is sent at a time now.
-- Restored WeRead reading links in lists: copying a list from inspiration maps now queries and stores the link immediately, and opening an existing list backfills it once. Books with no source show "not on WeRead", missing keys or gateway errors show the corresponding message, and books checked without a hit are not queried again for 24 hours.
+- Restored WeRead reading links in lists: copying a list from Discover now queries and stores the link immediately, and opening an existing list backfills it once. Books with no source show "not on WeRead", missing keys or gateway errors show the corresponding message, and books checked without a hit are not queried again for 24 hours.
 - Returning from WeRead to today's reading now syncs progress immediately: the page forces a fresh cumulative duration and recomputes today's progress instead of waiting for the ten-minute list sync interval.
 - The "AI classify" button on the stats page moved next to the "domain baskets" heading and shows when unclassified themes exist, instead of hiding in the page header.
 - Domain constraints now accept both English keys and historical Chinese labels (new `0013_theme_domain_keys.sql`), so AI classification no longer fails to write on a fresh `init.sql` database.
 - Book-title alias deduplication (bracketed original titles, colon subtitles) and a cross-route duplicate fallback.
 - Two-book route threshold, out-of-pool fill, and second-round replanning for reading maps.
-- On tablet and desktop, inspiration-map route details now sit after the full row of routes instead of pushing route neighbours onto the next line; on phones the single column still follows the selected route.
+- On tablet and desktop, Discover route details now sit after the full row of routes instead of pushing route neighbours onto the next line; on phones the single column still follows the selected route.
 - Empty-state cards in the library are top-aligned.
-- Added mobile and tablet (portrait / landscape) responsive checks for reading maps, inspiration-map details, curated lists, the list-item binding dropdown, WeRead status, the guide, and onboarding.
+- Added mobile and tablet (portrait / landscape) responsive checks for reading maps, Discover details, curated lists, the list-item binding dropdown, WeRead status, the guide, and onboarding.
 
 ## [0.3.1] - 2026-12-02
 
