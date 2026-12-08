@@ -1,166 +1,166 @@
 # Changelog
 
-本文件记录 FolioThread 的重要变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+All notable changes to FolioThread are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [0.6.0] - 2026-12-06
 
-把书带进来的成本更低。
+Less friction getting books in.
 
-### 新增
+### Added
 
-- **书库批量上传**：上传区支持一次选择或拖入多个 EPUB，按顺序逐本上传并显示进度；结束后汇总成功、跳过重复与失败数量，单本失败不中断。每个上传请求 120 秒超时。
-- **目录导入**：`npm run import` 现在递归扫描目录，可直接指向 Calibre 书库；新增 `--email` 按账号邮箱查找所有者，不再需要手动复制 Supabase 用户 id；导入成功后按相对路径归档到 `done/`，重复执行会按文件哈希自动跳过。
+- **Batch library upload**: the upload panel accepts multiple EPUBs through the file picker or drag and drop, uploads them one at a time with progress, and reports imported / skipped duplicates / failed at the end. A single failure does not stop the batch, and each upload request times out after 120 seconds.
+- **Folder import**: `npm run import` now scans directories recursively, so it can point straight at a Calibre library. A new `--email` flag looks up the owner by account email, so you no longer need to copy the Supabase user id by hand. Imported files are archived under `done/` with their relative paths preserved, and repeat runs skip files already in the library by file hash.
 
-### 变更
+### Changed
 
-- 两份 README 的「自带书籍」章节改为目录导入用法，补充递归、去重、归档与 Calibre 说明。
+- The "Bring your own books" section in both READMEs now documents folder import, including recursion, deduplication, archiving, and Calibre.
 
 ## [0.5.0] - 2026-12-06
 
-测试、配额正确性与可观测性基线。
+A baseline for testing, quota correctness, and observability.
 
-### 新增
+### Added
 
-- **单元测试**：引入 Vitest，覆盖阅读地图纯函数（`parseJsonReply`、`collectExtras`）、API 错误文案与 AI 配额降级分支；CI 新增独立的 `unit` job。
-- **结构化日志**：`/api/*` 统一注入 `requestId`，并通过响应头 `x-request-id` 返回；每条请求记录方法、路由、状态码、耗时与脱敏后的用户哈希，所有接口错误都会输出一条 JSON 日志。
-- **健康检查**：`/api/health` 返回版本号与 commit；`?db=1` 增加关键列检查与 AI / 微信读书配置状态，缺列只作为 `warnings` 返回，不再让容器判定为 unhealthy。
-- **评测脚本入库**：阅读地图评测与评审表导出迁到 `tests/eval/`，新增 `npm run eval` 与 `npm run eval:review`；`EVAL_DRY=1` 可只校验评测集而不调用模型。
+- **Unit tests**: Vitest now covers the pure reading-map functions (`parseJsonReply`, `collectExtras`), API error messages, and the AI quota fallback branches. CI has a dedicated `unit` job.
+- **Structured logs**: every `/api/*` request gets a `requestId`, returned in the `x-request-id` response header. Each request records method, route, status, duration, and a hashed user id; every API error emits one JSON log line.
+- **Health check**: `/api/health` returns the version and commit. `?db=1` also checks key columns plus AI / WeRead configuration state; missing columns are reported as `warnings` and no longer mark the container unhealthy.
+- **Evaluation harness in the repo**: map evaluation and review export moved to `tests/eval/`, with new `npm run eval` and `npm run eval:review` scripts. `EVAL_DRY=1` validates the evaluation set without calling a model.
 
-### 修复
+### Fixed
 
-- **AI 每日配额并发**：原来的「读取计数后写回」在并发请求下会少扣或超发；改为数据库函数 `consume_ai_quota` 原子自增（新增 `0015_ai_usage_quota_rpc.sql`）。
-- **部署自检**：`npm run doctor` 增加配额函数探测；设置了 `AI_DAILY_LIMIT_PER_USER` 但缺少迁移时会明确报错。
+- **AI daily quota race**: the previous "read the count, then write it back" flow could under-count or over-admit concurrent requests. It now uses an atomic database function, `consume_ai_quota` (new `0015_ai_usage_quota_rpc.sql`).
+- **Deployment self-check**: `npm run doctor` now probes for the quota function and fails clearly when `AI_DAILY_LIMIT_PER_USER` is set but the migration is missing.
 
-### 升级
+### Upgrade
 
-- 已有的 0.4.x 部署如果使用 `AI_DAILY_LIMIT_PER_USER`，请执行 `database/0015_ai_usage_quota_rpc.sql`，然后运行 `notify pgrst, 'reload schema';`。未设置每日上限时可跳过，应用会放行并在日志中提示。
+- Existing 0.4.x deployments that use `AI_DAILY_LIMIT_PER_USER` should run `database/0015_ai_usage_quota_rpc.sql`, then `notify pgrst, 'reload schema';`. Deployments without a daily limit can skip it; the app will allow requests and log a warning.
 
 ## [0.4.0] - 2026-12-06
 
-阅读地图、灵感地图双模式与「书单」术语统一。
+Reading maps, two inspiration-map modes, and unified list terminology.
 
-### 新增
+### Added
 
-- **阅读地图**：新建主题时可选择「阅读地图」，先搭出几条互补的阅读路线与延伸阅读，再按路线挑书；支持跨路线追加书目、生成完成后一次性显示、路线书量不足时自动重新规划。生成地图与重规划分别限流（2 次 / 3 次每分钟）。
-- **灵感地图 · 示例地图**：内置 6 张示例阅读地图，覆盖具身智能、小说创作、志业选择等主题；详情按单条路线查看，可跨路线勾选书目。
-- **灵感地图 · 精选书单**：灵感地图可在「阅读地图」与「精选书单」之间切换；精选书单提供 10 份预置书单，可一键克隆为主题与草稿书单。
-- **全局候选池与延伸阅读**：阅读地图从主题候选池中选书，未入选但主题相关的书进入「延伸阅读」，可勾选加入书单。
-- **数据库**：新增 `0011_themes_entry_map.sql`（`entry_map` / `entry_route_ids` / `map_lang`）、`0012_themes_entry_mode.sql`（`entry_mode`）与 `0014_ai_usage_daily.sql`（每日 AI 用量）。
-- **AI 每日上限**：实例可通过 `AI_DAILY_LIMIT_PER_USER` 限制每个账号每天的主题归类、阅读地图生成与重规划、翻译次数（0 为不限）；达到上限时接口返回 429，账号页显示今日用量。
+- **Reading maps**: creating a theme can start from a reading map — several complementary routes plus further reading, with books picked per route. Supports adding books across routes, showing the map once generation finishes, and automatic replanning when a route has too few books. Map generation and replanning are rate-limited separately (2 and 3 requests per minute).
+- **Inspiration maps · Sample maps**: six built-in sample reading maps (embodied AI, fiction writing, career choice, and more). Details are viewed per route, and books can be picked across routes.
+- **Inspiration maps · Curated lists**: switch between reading maps and curated lists. Ten preset lists can be cloned into a theme and draft list in one click.
+- **Global candidate pool and further reading**: maps pick from a theme-level candidate pool; relevant books that no route selected go to "further reading" and can still be added to the list.
+- **Database**: new `0011_themes_entry_map.sql` (`entry_map` / `entry_route_ids` / `map_lang`), `0012_themes_entry_mode.sql` (`entry_mode`), and `0014_ai_usage_daily.sql` (daily AI usage).
+- **AI daily limit**: `AI_DAILY_LIMIT_PER_USER` caps theme classification, reading-map generation and replanning, and translation per account per day (0 means unlimited). Requests return 429 once the cap is reached, and the account page shows today's usage.
 
-### 变更
+### Changed
 
-- **术语**：中文「清单」统一改为「书单」，页面名改为「主题与书单」；英文仍使用 list。
-- **新建主题**：生成方式改为点击「创建主题」后弹窗选择，说明分别为「先建立全景式阅读路线图再选书目」与「一步到位，书单直出」；选择会记录在主题的 `entry_mode`，之后可在两种方式间切换。
-- **灵感地图**：卡片与详情按体验版重做，支持单路线查看与跨路线勾选；示例地图「小说创作」同步新的技能模板（跑通流程 / 基本功与小技巧 / 案例借鉴 / 进阶与排错）。英文版页头大字标题改为「Sample maps / lists」。
-- **首次使用提示**：主题页新增一次性轻提示，分别指向「新建主题」「生成方式」和「从路线挑书」；完成动作或手动关闭后不再出现。
-- **卡片高度**：主题轨、书单行与精简阅读地图卡片统一高度，短内容留白放在下方，文字保持顶部对齐。
-- **书单与地图衔接**：从地图生成或追加书单后，上方完整地图自动收起；书单区的精简地图支持折叠；书单底部新增「书单延伸」，读完后可继续挑书，地图里的书都加入后可重新生成。
-- **指南**：弹窗改为固定高度，内容区独立滚动，翻页时不再忽高忽低。
-- **指南与首访引导**：文案改为阅读地图 / 极简书单的新流程。
-- **README**：更新中英核心功能、升级说明与 12 段演示 GIF。
+- **Terminology**: the Chinese UI now uses 书单 consistently instead of 清单; the page is titled 主题与书单. English still uses "list".
+- **New theme**: the generation mode is chosen in a modal after clicking "Create theme", with "build a reading map first, then pick books" and "generate a list in one step" as the two options. The choice is stored in `entry_mode` and can be switched later.
+- **Inspiration maps**: cards and details were rebuilt to match the browser demo, with per-route views and cross-route selection. The "Fiction writing" sample now uses the new skill template (get through the process / fundamentals and technique / learn from examples / advanced and troubleshooting). The English page header reads "Sample maps / lists".
+- **First-use hints**: the themes page shows one-time hints for creating a theme, choosing a generation mode, and picking books from a route; they disappear after the action or when dismissed.
+- **Card heights**: theme rail items, list rows, and compact map cards share a consistent height, with short content aligned to the top and extra space left below.
+- **List and map handoff**: after generating or extending a list, the full map above collapses automatically; the compact map in the list area can be collapsed; a new "extend list" section at the bottom lets you keep picking books, and the map can be regenerated once every book has been added.
+- **Guide**: the modal now has a fixed height with an independently scrolling body, so paging no longer makes it jump.
+- **Guide and onboarding copy** was rewritten for the reading map / quick list flow.
+- **README**: updated core features in both languages, upgrade notes, and twelve demo GIFs.
 
-### 修复
+### Fixed
 
-- 连续点击多个「生成地图」入口会重复请求并触发「生成阅读地图过于频繁」；现在同一时间只发一轮请求。
-- 恢复清单里的微信读书阅读链接：从灵感地图复制书单时立即查询并写入，打开已有书单时也会自动补查一次；查过但没有书源时显示「微信读书暂无」，未配置 key 或网关异常时给出对应提示；24 小时内查过但没找到的书不重复请求网关。
-- 从微信读书返回今日包时立即重新同步进度：回到页面会强制拉取一次累计时长并重算当天进度，不再受清单 10 分钟同步间隔影响。
-- 统计页「AI 归类」按钮移到「领域分篮」标题右侧，未归类主题数大于 0 时显示，不再藏在页头角落。
-- 领域约束放宽为同时接受英文 key 与历史中文标签（新增 `0013_theme_domain_keys.sql`），避免新库执行 `init.sql` 后 AI 归类写入失败。
-- 书名别名去重（括号原文、冒号副标题）与跨路线重复兜底。
-- 阅读地图 2 本路线门槛、池外补书与二次规划。
-- 灵感地图路线详情在平板与桌面下排在整排路线之后，不再把同排路线挤到下一行；手机单列仍紧跟选中路线。
-- 书库空状态左右卡片顶部对齐。
-- 移动端与平板（竖屏 / 横屏）补齐阅读地图、灵感地图详情、精选书单、书单绑定下拉框、微信读书状态、指南与首访引导的响应式检查。
+- Clicking several "generate map" entries in a row sent duplicate requests and triggered "too many map generations"; only one round is sent at a time now.
+- Restored WeRead reading links in lists: copying a list from inspiration maps now queries and stores the link immediately, and opening an existing list backfills it once. Books with no source show "not on WeRead", missing keys or gateway errors show the corresponding message, and books checked without a hit are not queried again for 24 hours.
+- Returning from WeRead to today's reading now syncs progress immediately: the page forces a fresh cumulative duration and recomputes today's progress instead of waiting for the ten-minute list sync interval.
+- The "AI classify" button on the stats page moved next to the "domain baskets" heading and shows when unclassified themes exist, instead of hiding in the page header.
+- Domain constraints now accept both English keys and historical Chinese labels (new `0013_theme_domain_keys.sql`), so AI classification no longer fails to write on a fresh `init.sql` database.
+- Book-title alias deduplication (bracketed original titles, colon subtitles) and a cross-route duplicate fallback.
+- Two-book route threshold, out-of-pool fill, and second-round replanning for reading maps.
+- On tablet and desktop, inspiration-map route details now sit after the full row of routes instead of pushing route neighbours onto the next line; on phones the single column still follows the selected route.
+- Empty-state cards in the library are top-aligned.
+- Added mobile and tablet (portrait / landscape) responsive checks for reading maps, inspiration-map details, curated lists, the list-item binding dropdown, WeRead status, the guide, and onboarding.
 
 ## [0.3.1] - 2026-12-02
 
-今日阅读显示章节名，清单支持手动绑定本地书。
+Chapter titles in today's reading, and manually binding a local book to a list item.
 
-### 新增
+### Added
 
-- **今日阅读包 · 章节名**：每张卡片在书名下列出当天要读的章节名（最多 5 条，超出显示「等 N 章」），点击可直接进入对应章节；微信读书书目保持原样。旧版本生成的今日包没有章节名时仍显示原来的章节范围。
-- **清单 · 绑定本地书**：自动匹配失败或匹配错时，可在主题页清单的每条书目下从本人书库手动选择一本（也可取消绑定或换绑）；绑定后该项立即变为可读并可排入今日包。新增 `PATCH /api/lists/items/[id]`，只允许操作本人的清单项与书籍。
+- **Today's reading · chapter titles**: each card lists the chapters scheduled for today under the book title (up to five, then "and N more"), and each title jumps to that chapter. WeRead items are unchanged. Packs generated by older versions fall back to the previous chapter-range chip.
+- **List · bind a local book**: when automatic matching fails or is wrong, each list item on the themes page can be bound to a book from your own library (or unbound / rebound). A bound item becomes readable immediately and can enter today's reading. New `PATCH /api/lists/items/[id]` only allows operating on your own list items and books.
 
 ## [0.3.0] - 2026-12-01
 
-英文听书、Docker 语音开关与手机端布局调整。
+English audio, a Docker voice switch, and mobile layout fixes.
 
-### 新增
+### Added
 
-- **听书 · 英文语音**：edge-tts 与 Azure 各新增 4 个英文音色（Aria / Jenny / Guy / Sonia），音色列表按书的语言筛选；浏览器内置语音按书语言匹配系统音色，英文书不再用中文音色朗读。
+- **Audio · English voices**: edge-tts and Azure each gained four English voices (Aria / Jenny / Guy / Sonia), and the voice list is filtered by the book's language. Browser voices match the system voice by book language, so English books are no longer read with a Chinese voice.
 
-### 变更
+### Changed
 
-- **Docker**：镜像默认仍不含 Python，容器内跳过本机 edge-tts；新增构建开关 `WITH_EDGE_TTS=1`，安装 Python 3 与 edge-tts 以启用这档免费语音（镜像约 +70MB）。
-- **语音探测**：`/api/tts` 现在会实际探测 Python 能否 `import edge_tts`（结果缓存 5 分钟），未安装时不再列出用不了的 edge 音色。
-- **百度发音**：降为纯中文兜底，不再出现在音色下拉中，也不会用于英文朗读。
-- **翻译**：阅读器改为逐段显示（10 段一批、两路并发），不必等整章翻完；`/api/translate` 限流 20 → 40 次/分。
-- **书库**：恢复「待补充 + 书库」并排布局；手机端书库改用封面网格，待补充折叠成一行并移到书库上方。
-- **手机底栏**：图标下补文字（书单市集 / 新建主题 / 今日阅读），统一深色，当前项用字重区分。
-- **主题页**：创建表单的说明文案精简到 2–3 行。
+- **Docker**: the image still ships without Python and skips local edge-tts by default. A new build flag, `WITH_EDGE_TTS=1`, installs Python 3 and edge-tts to enable the free tier (about +70 MB).
+- **Voice probing**: `/api/tts` now checks whether Python can `import edge_tts` (cached for five minutes), so unavailable edge voices are no longer listed.
+- **Baidu speech** is now a Chinese-only fallback: it no longer appears in the voice picker and is not used for English.
+- **Translation**: the reader now shows paragraphs incrementally (ten per batch, two concurrent batches) instead of waiting for the whole chapter. The `/api/translate` limit increased from 20 to 40 requests per minute.
+- **Library**: restored the side-by-side "to add + library" layout. On phones the library uses a cover grid, and "to add" collapses into a row above the library.
+- **Mobile tab bar**: labels were added under the icons (list market / new theme / today's reading), with a consistent dark colour and the active item distinguished by weight.
+- **Themes page**: the create-form copy was shortened to two or three lines.
 
-### 修复
+### Fixed
 
-- 手机端中文顶栏因多一个「页脉研读」副标，账号图标被挤出屏幕、需要横向滑动才能看到；现与英文版一致。
-- 手机端书库页头被居中，比正文缩进偏右；已恢复左对齐。
-- 清单加载查询失败时不再静默显示空清单，改为明确报错并提供「重试」。
-- `npm run doctor` 增加关键列检查（`list_items.lang`、`reading_daily.source`），缺列会直接提示对应迁移。
+- On phones, the Chinese header's extra "页脉研读" subtitle pushed the account icon off-screen; it now matches the English layout.
+- The mobile library header was centred and sat to the right of the content; it is left-aligned again.
+- A failed list query no longer shows an empty list silently; it reports the error and offers "retry".
+- `npm run doctor` now checks key columns (`list_items.lang`, `reading_daily.source`) and points to the matching migration when one is missing.
 
 ## [0.2.0] - 2026-11-27
 
-统计页升级、阅读时长记录与平板适配。
+Stats upgrade, reading-time tracking, and tablet support.
 
-### 新增
+### Added
 
-- **阅读时长记录**：阅读器每 30 秒上报一次增量，只统计页面可见且有交互的时间；切后台或 5 分钟无操作自动停表。按日聚合，服务端封顶。
-- **统计页 · 阅读时长**：今日实际时长 vs 每日预算与缺口、近 30 天柱状趋势、按书拆分数据；听书单独统计，不并入预算缺口。
-- **统计页 · 清单完成率**：按清单汇总已读章节 / 总章节。
-- **统计页 · 空数据引导**：新账号直接给出「创建主题 / 导入书籍」入口。
-- **阅读器**：侧栏目录里为已读完的章节显示对勾。
+- **Reading-time tracking**: the reader reports an increment every 30 seconds and only counts time when the page is visible and interacting. Switching away or five minutes of inactivity stops the clock. Data is aggregated per day and capped on the server.
+- **Stats · reading time**: today's actual time against the daily budget and the gap, a 30-day bar trend, and a per-book breakdown. Audio time is tracked separately and does not count toward the budget gap.
+- **Stats · list completion**: completed chapters vs total chapters per list.
+- **Stats · empty state**: new accounts get direct entries for "create a theme" and "import books".
+- **Reader**: completed chapters show a check mark in the sidebar table of contents.
 
-### 变更
+### Changed
 
-- **响应式**：手机断点由 768 下调到 640，底部标签栏只留给手机；平板（≥768）使用顶部导航。
-- **阅读器**：≥768 目录侧栏常驻（768–1023 为 208px，1024–1279 为 236px）；≥1024 正文列居中；窄侧栏隐藏「在读」徽标。
-- **今日阅读**：平板下阅读包占满整行，阅读偏好与快捷入口改为底部两栏。
-- **主题与清单**：平板保留左侧主题轨，不再降级为「我的主题」下拉。
-- **统计页**：平板领域篮子恢复双列；每个主题只统计最新一条清单，避免多次生成导致的重复行与项数虚高。
+- **Responsive layout**: the phone breakpoint moved from 768 to 640, and the bottom tab bar is now phone-only; tablets (≥768) use top navigation.
+- **Reader**: at ≥768 the table-of-contents sidebar is always visible (208px at 768–1023, 236px at 1024–1279); at ≥1024 the text column is centred; the narrow sidebar hides the "reading" badge.
+- **Today's reading**: on tablets the pack fills the row, and reading preferences and shortcuts move into two bottom columns.
+- **Themes and lists**: tablets keep the left theme rail instead of falling back to a "my themes" dropdown.
+- **Stats**: domain baskets are two columns again on tablets; each theme only counts its latest list, avoiding duplicate rows and inflated item counts after regenerating.
 
-### 修复
+### Fixed
 
-- 时长接口查询失败时不再静默返回全 0，统计页会明确提示缺少迁移。
+- A failed reading-time query no longer silently returns all zeros; the stats page reports the missing migration.
 
-### 升级注意
+### Upgrade
 
-- 已有部署请先执行 `database/0010_reading_daily.sql`，再部署本版代码；`npm run doctor` 现在校验 14 张表。未执行时时长模块会提示不可用，其余功能不受影响。
+- Existing deployments should run `database/0010_reading_daily.sql` before deploying this version. `npm run doctor` now checks 14 tables. Without the migration, the reading-time module reports that it is unavailable; other features are unaffected.
 
 ## [0.1.0] - 2026-11-22
 
-首个公开版本。
+First public release.
 
-### 新增
+### Added
 
-- **主题与清单**：用一句自然语言描述想研究的问题，AI 生成 5–6 本由浅入深的书目；支持一句话调整、换一本、锁定、优先 / 搁置与手动排序。
-- **今日阅读包**：按各清单的每日预算与阅读速度拆分当天章节，跨零自动换包；优先清单存在时只排优先清单。
-- **阅读器**：EPUB 导入与解析、章节导航、字号与主题偏好、段落级阅读进度；支持按段翻译并缓存。
-- **听书**：整章朗读与背景音，语音链路为 Azure → 本机 edge-tts → 百度 → 浏览器内置。
-- **笔记与统计**：书内逐段笔记、笔记列表；统计页按阅读领域分篮子，展示清单、书籍与字数进度。
-- **书单市集**：9 个预置书单模板，中英双语文案，可一键克隆成自己的主题与清单；也支持 AI 随机出题。
-- **中英双语**：全站界面、AI 输出、日期与时长格式跟随界面语言；语言存 cookie，首屏即按服务端判定渲染。
-- **账户**：头像菜单与 `/account` 页，支持查看登录邮箱与自助删除账号（含书籍、笔记、进度与 Storage 文件）。
-- **PWA**：可安装到主屏，独立窗口运行；服务端不可用时用最近一次缓存的今日包兜底。
+- **Themes and lists**: describe a research question in one sentence, and AI generates five or six books ordered from introductory to advanced. Supports one-sentence adjustments, swapping a book, locking, priority / shelving, and manual ordering.
+- **Today's reading**: splits the chapters due today by each list's daily budget and reading speed, and rolls over automatically. When priority lists exist, only those are scheduled.
+- **Reader**: EPUB import and parsing, chapter navigation, font size and theme preferences, and paragraph-level progress; paragraph translation is cached.
+- **Audio**: whole-chapter playback with background sound. The voice chain is Azure → local edge-tts → Baidu → the browser's built-in voice.
+- **Notes and stats**: paragraph-level notes and a notes list; stats group reading by domain and show list, book, and word-count progress.
+- **List market**: nine preset list templates in Chinese and English, clonable into your own theme and list, plus AI-generated random topics.
+- **Bilingual UI**: the interface, AI output, and date/duration formats follow the selected language. The language is stored in a cookie and rendered on the first server response.
+- **Account**: an avatar menu and `/account` page to view the signed-in email and delete the account (including books, notes, progress, and Storage files).
+- **PWA**: installable to the home screen and runs in a standalone window; when the server is unavailable, the last cached today's pack is used.
 
-### 部署
+### Deployment
 
-- `database/init.sql` 合并 9 个迁移，建出 13 张表并启用 RLS。
-- `npm run doctor` 校验环境变量与核心表；`npm run verify:full` 执行类型检查、构建与冒烟。
-- 提供 Dockerfile 与 `docker-compose.yml`；GitHub Actions 包含 `verify` 与 `docker` 两个 job。
-- 背景音乐不入库，缺失时自动回落到 CC0 合成音；出处与许可见 `NOTICE`。
+- `database/init.sql` consolidates nine migrations, creates 13 tables, and enables RLS.
+- `npm run doctor` checks environment variables and core tables; `npm run verify:full` runs type checking, the build, and the HTTP smoke suite.
+- Includes a Dockerfile and `docker-compose.yml`; GitHub Actions has `verify` and `docker` jobs.
+- Background music is not shipped; when missing, the app falls back to CC0 synthetic loops. Sources and licences are in `NOTICE`.
 
-### 已知限制
+### Known limitations
 
-- 限流为进程内实现，多实例部署会失效。
-- 未配置 `DEEPSEEK_API_KEY` 时，生成 / 重新生成清单直接返回 503，不使用任何兜底书单。
-- 应用不提供数据库备份，备份与恢复由部署者负责。
-- Supabase 免费项目长期不活跃会被暂停。
+- Rate limiting is in-process and breaks under multi-instance deployments.
+- Without `DEEPSEEK_API_KEY`, generating or regenerating a list returns 503; there is no fallback list.
+- The app does not back up the database; backup and restore are the deployer's responsibility.
+- Inactive free Supabase projects are paused.
