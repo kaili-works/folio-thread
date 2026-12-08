@@ -6,7 +6,7 @@
 
 ### Supported versions
 
-`0.1.x` is maintained. Earlier versions no longer receive security fixes.
+`0.6.x` is maintained. Earlier versions no longer receive security fixes.
 
 ### Reporting a vulnerability
 
@@ -55,7 +55,7 @@ After a report is received, the maintainer will confirm the issue, assess its im
 
 ### 支持的版本
 
-当前维护 `0.1.x`。更早的版本不再接收安全修复。
+当前维护 `0.6.x`。更早的版本不再接收安全修复。
 
 ### 报告安全问题
 
