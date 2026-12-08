@@ -32,7 +32,7 @@
 
 ## Why this exists
 
-Whether you're getting into a new field, learning a new skill, or figuring out a specific question, what we lack is usually not a book list but a path we can actually finish: what to read first, in what order, and how much per day.
+Whether getting into a new field, learning a new skill, or figuring out a specific question, what we lack is usually not a book list but a path we can actually finish: what to read first, in what order, and how much per day.
 
 Existing tools each solve a slice of the problem — recommendations, immersive reading, time tracking, notes and review — but rarely connect them into one flow. FolioThread tries to complete that chain: **plan (reading map) → break down (daily pack) → read (reader) → review (domains and time)**.
 
