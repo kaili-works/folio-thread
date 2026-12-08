@@ -7,7 +7,7 @@ no server, no installation. Open <https://kaili-works.github.io/folio-thread/>.
 
 Everything you create stays in this browser. AI actions — adjusting a book list, translating a
 chapter — use your own DeepSeek or OpenAI key, kept in the current tab only. The first visit opens in
-English with a short guide. Themes start empty: open one of the six inspiration maps and pick books
+English with a short guide. Themes start empty: open one of the six maps in Discover and pick books
 along its routes. The demo deliberately keeps the reading-map flow only; the full version also offers
 Quick list, which returns a book list in one step. Uploaded EPUBs are matched to list books by title
 and can be bound manually. Only *The Man of the Crowd* ships with sample text; other books need your

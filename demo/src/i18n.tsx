@@ -596,7 +596,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     themesBody: "Enter a theme to get a reading map; pick books from the routes, then generate the list.",
     themesEmptyTitle: "No themes yet",
     themesEmptyBody:
-      "Enter a theme above and a reading map is generated first. Then pick books from the routes to build the list. You can also browse the inspiration maps for examples.",
+      "Enter a theme above and a reading map is generated first. Then pick books from the routes to build the list. You can also browse Discover for examples.",
     emKindField: "Entering an unfamiliar field",
     emKindSkill: "Learning a skill or tool",
     emKindQuestion: "Answering a specific question",
@@ -614,7 +614,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
     emRouteBooks: "Books on this route",
     emSavePicked: (n) => `Create a list with ${n} selected ${n === 1 ? "book" : "books"}`,
     emSaving: "Creating…",
-    emChangeMap: "Back to inspiration maps",
+    emChangeMap: "Back to Discover",
     emPickHelp:
       "Check the books you want in the new list; you can add more from other routes later.",
     createStepTheme: "New theme",
@@ -661,9 +661,9 @@ const demoCopy: Record<Locale, DemoCopy> = {
     navToday: "Today",
     navStats: "Stats",
     navNotes: "Notes",
-    navMarket: "Inspiration maps",
+    navMarket: "Discover",
     navGuide: "Guide",
-    tabMarket: "Inspire",
+    tabMarket: "Discover",
     tabNewTheme: "New",
     tabToday: "Today",
     tabLibrary: "Library",
@@ -684,7 +684,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
       },
       {
         title: "Pick books from the routes",
-        text: "The tags under a route show what it must cover. Mix books across routes, or use “Swap this book” to replace just one. Then choose “Generate the list”. Short on ideas? Browse the inspiration maps first.",
+        text: "The tags under a route show what it must cover. Mix books across routes, or use “Swap this book” to replace just one. Then choose “Generate the list”. Short on ideas? Browse Discover first.",
       },
       {
         title: "Upload books and match",
@@ -739,7 +739,7 @@ const demoCopy: Record<Locale, DemoCopy> = {
       },
     ],
     guideDiffCta: "See the full-version setup →",
-    marketKicker: "Inspiration maps",
+    marketKicker: "Discover",
     marketTitle: "Reading map examples",
     marketBody: "Six sample maps: a different route for each kind of reading need.",
     todayKicker: "Today's reading",
